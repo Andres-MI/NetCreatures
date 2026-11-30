@@ -1,6 +1,12 @@
 # Créditos y licencias
 
-Solo assets CC0 o de licencia libre. Comprobar la licencia en la página de cada pack antes de añadirlo.
+CC0 preferente. Se aceptan licencias que permitan usar los assets en un juego publicado gratis (itch.io); anotar aquí las restricciones. Comprobar la licencia en la página de cada pack antes de añadirlo.
+
+## Elegido para tilesets
+
+| Pack | Autor | Licencia | Notas |
+|---|---|---|---|
+| [Tiny Swords](https://pixelfrog-assets.itch.io/tiny-swords) (versión gratuita) | Pixel Frog | Propia: uso personal y comercial, se puede modificar, crédito opcional | **Prohibido redistribuir los archivos** (aunque estén modificados) y usarlos para entrenar IA. Repo público → no subir los PNG originales |
 
 ## Candidatos (pendiente de elegir)
 

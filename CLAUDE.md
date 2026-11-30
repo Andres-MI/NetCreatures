@@ -9,7 +9,7 @@ Juego de captura y combate por turnos (original, inspirado en el género) para e
 
 1. **El aprendizaje está en la mecánica, no en preguntas.** Si el jugador falla, la consecuencia es jugable (criatura bloqueada, red caída), no un "incorrecto".
 2. **Datos de redes reales y correctos.** Todo contenido o lógica de red pasa por `network-validator` antes de cerrarse. Si hay duda, se pregunta; no se inventa. Las reglas que son solo de juego (p. ej. el ciclo 4→1 de tipos) nunca se presentan al alumno como hechos de redes.
-3. **Sin propiedad intelectual ajena.** Nombres, diseños, música y sprites originales o con licencia libre (CC0 preferente), anotados en `docs/credits.md`.
+3. **Sin propiedad intelectual ajena.** Nombres, diseños, música y sprites originales o con licencia que permita publicar el juego (CC0 preferente), anotados en `docs/credits.md` con sus restricciones.
 4. **Data-driven.** Criaturas, movimientos, tipos, redes de captura, diálogos y puzzles en JSON dentro de `data/`. El profesor amplía contenido sin tocar lógica. Valores de balance nunca en código.
 5. **Una fase cada vez.** No empezar la siguiente sin aprobación del usuario.
 6. **Dudas de reglas de juego o de contenido de redes: preguntar** antes de decidir.
