@@ -95,6 +95,6 @@ Cada gimnasio: **(1)** puzzle de diagnóstico de abajo hacia arriba (cable → e
 
 ## 7. Arte y accesibilidad
 
-- Base gráfica: packs CC0 de 16×16 compatibles entre sí (ver `docs/credits.md`), escalados ×3-×4.
-- Las criaturas pueden recolorearse o combinarse para que parezcan "dispositivos" (cables, antenas, LEDs).
+- **Tileset**: pendiente de elegir. Requisitos: exteriores **e interiores** (base, gimnasios, casas), estilo RPG visto desde arriba y licencia que permita publicar el juego.
+- **Criaturas y objetos tecnológicos** (cables, switches, PCs, tester): **originales, dibujados por código** (cuadrícula de texto → PNG con `tools/sprites/`). Se adaptan al tileset elegido: tamaño proporcional al tile, paleta extraída del pack, 3 tonos por color, contorno oscuro que no es negro puro y sombra en el suelo. Preferentemente tecnológicas, sin ser obligatorio.
 - Los LEDs y estados no dependen solo del color: llevan también forma o icono (accesible para daltónicos).

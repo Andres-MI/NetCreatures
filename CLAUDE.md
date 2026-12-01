@@ -16,7 +16,7 @@ Juego de captura y combate por turnos (original, inspirado en el género) para e
 
 ## 2. Stack
 
-- **Godot 4.3+**, GDScript con tipado estático. Exportación **Web sin threads** (no necesita cabeceras COOP/COEP; sirve para itch.io).
+- **Godot 4.7.x** (binario descargado en el contenedor, nunca en el PC del usuario), GDScript con tipado estático. Exportación **Web sin threads** (no necesita cabeceras COOP/COEP; sirve para itch.io).
 - 1280×720, ratón + teclado. Funciona sin conexión una vez cargado.
 - Guardado en `user://` (IndexedDB en web) **+ exportar/importar partida** (ver design.md §6).
 - Tests con **GUT 9.x**. Publicación prevista en **itch.io**.
@@ -28,7 +28,7 @@ godot --headless --path . --export-release "Web" build/web/index.html           
 python3 -m http.server -d build/web 8000                                        # probar (no funciona con file://)
 ```
 
-La exportación web también se hace en **GitHub Actions** (con publicación a itch.io vía `butler` cuando el usuario lo active), para no depender de las plantillas en local.
+Las plantillas de exportación también se descargan en el contenedor. La web se prueba con Chromium sin ventana (Playwright). Repositorio **privado**. Publicación en itch.io (GitHub Actions + `butler`) solo cuando el usuario lo pida.
 
 ### Carpetas
 
