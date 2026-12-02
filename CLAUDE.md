@@ -18,7 +18,7 @@ Juego de captura y combate por turnos (original, inspirado en el género) para e
 
 - **Godot 4.7.x** (binario descargado en el contenedor, nunca en el PC del usuario), GDScript con tipado estático. Exportación **Web sin threads** (no necesita cabeceras COOP/COEP; sirve para itch.io).
 - 1280×720, ratón + teclado. Funciona sin conexión una vez cargado.
-- Guardado en `user://` (IndexedDB en web) **+ exportar/importar partida** (ver design.md §6).
+- Guardado en `user://` (IndexedDB en web) **+ exportar/importar partida** (ver design.md §7).
 - Tests con **GUT 9.x**. Publicación prevista en **itch.io**.
 
 ```bash
@@ -52,7 +52,7 @@ Cada fase termina con: código funcionando, tests pasando, exportación web prob
 - **Fase 1 — Captura por IP + guardado**: zona mínima, jugador que se mueve, 4 criaturas de la Región 1; UI de la base; diálogo de asignar IP; validación completa (rango, red/broadcast, gateway, duplicada) con tests exhaustivos; estado "bloqueada" y su resolución. `SaveManager` con guardado automático, **exportar/importar** y **estadísticas del alumno** (aciertos/errores por tema) en el formato del guardado. *Hecho*: se capturan 4 criaturas, el conflicto bloquea y se arregla, la partida sobrevive a recargar la página y a exportar→importar.
 - **Fase 2 — Combate por turnos**: 1 vs 1, 4 movimientos, tabla de tipos, fórmula de daño, efectos de protocolo (TCP, UDP, ICMP, DNS, ARP, VLAN) testeados, ficha del movimiento.
 - **Fase 3 — Gimnasio 1 (Física)**: `docs/gym1.md` primero; 3 averías crecientes; herramientas LEDs, tester de cables, `ping`; líder e insignia. *Hecho*: un alumno novato captura, diagnostica, gana la insignia y continúa con la partida guardada. **Cierra el MVP.**
-- **Post-MVP** (no tocar sin aprobar el MVP): Fase 4 Región 2 + Gim. Enlace · Fase 5 Región 3 + Gim. Red · Fase 6 Región 4 + Gim. Transporte y Aplicación · Fase 7 legendarios (capas 5-6) · Fase 8 sandbox del profesor. Contenido de cada región en design.md §5.
+- **Post-MVP** (no tocar sin aprobar el MVP): Fase 4 Región 2 + Gim. Enlace · Fase 5 Región 3 + Gim. Red · Fase 6 Región 4 + Gim. Transporte y Aplicación · Fase 7 legendarios (capas 5-6) · Fase 8 sandbox del profesor. Contenido de cada región en design.md §6.
 
 ## 4. Convenciones
 
