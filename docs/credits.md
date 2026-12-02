@@ -2,13 +2,16 @@
 
 CC0 preferente. Se aceptan licencias que permitan usar los assets en un juego publicado gratis (itch.io); anotar aquí las restricciones. Comprobar la licencia en la página de cada pack antes de añadirlo.
 
-## Elegido para tilesets
+## Tileset en uso
 
 | Pack | Autor | Licencia | Notas |
 |---|---|---|---|
-| [Tiny Swords](https://pixelfrog-assets.itch.io/tiny-swords) (versión gratuita) | Pixel Frog | Propia: uso personal y comercial, se puede modificar, crédito opcional | **Prohibido redistribuir los archivos** (aunque estén modificados) y usarlos para entrenar IA. Repo público → no subir los PNG originales |
+| Basic House Interior (`assets/tilesets/CGS_RU_HouseFree.zip`) | [CreativaStudio](https://CreativaStudio.itch.io) | Propia (License.txt): uso comercial y no comercial | **Crédito obligatorio** a CreativaStudio. Prohibido redistribuir o vender, modificar con fines comerciales y usar en NFT. Repo privado. |
+| Rural FREE (`assets/tilesets/CGS_Rural_FREE.zip`) | CreativaStudio (CGS) | **Pendiente**: el zip no trae licencia; confirmar en su página de itch.io | Mismo formato |
 
-## Candidatos (pendiente de elegir)
+Formato: tiles de 48×48 en formato RPG Maker MV/MZ (autotiles A2, A5, B y charsets). Hay que convertirlos a TileSet de Godot.
+
+## Descartados / alternativas
 
 | Pack | Autor | Licencia | Uso |
 |---|---|---|---|
