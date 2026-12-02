@@ -76,6 +76,7 @@ tr.del td{opacity:.6}tr.del td:first-child{text-decoration:line-through}
   <a href="#herramientas">Herramientas y campo</a>
   <a href="#captura">Captura y redes</a>
   <a href="#regiones">Regiones y gimnasios</a>
+  <a href="#pueblos">Pueblos y topologías</a>
   <a href="#guardado">Guardado</a>
   <a href="#arte">Arte</a>
   <a href="#tecnico">Técnico y fases</a>
@@ -177,10 +178,10 @@ tr.del td{opacity:.6}tr.del td:first-child{text-decoration:line-through}
 <section id="movimientos">
   <h2>Movimientos</h2>
   <p>Cada movimiento es un protocolo, tecnología o herramienta real y se comporta como tal. Todos sirven en combate; algunos también fuera (<a href="#campo">movimientos de campo</a>). Cada especie tiene su propia lista, con algunos exclusivos, para que los combates varíen.</p>
-  <div class="note">Los movimientos se relacionan entre sí igual que en la realidad: el apantallado y la fibra ignoran las interferencias del Wi-Fi, el Sniffer copia lo que va sin cifrar (HTTP, FTP) pero no lo cifrado (HTTPS, VPN), Retransmisión no funciona tras UDP, NAT solo deja pasar respuestas, IPv6 no necesita NAT.</div>
+  <div class="note">Los movimientos se relacionan entre sí igual que en la realidad: el apantallado (FTP, STP) y la fibra son inmunes a la interferencia electromagnética del lugar de combate, el Sniffer copia lo que va sin cifrar (HTTP, FTP) pero no lo cifrado (HTTPS, VPN; se muestra como "cifrado"), Retransmisión no funciona tras UDP, NAT solo deja pasar respuestas, IPv6 no necesita NAT (pero sí le afecta el Firewall). <span class="tag t-ok">confirmado</span></div>
   <h3>Estados que aparecen</h3>
   <ul>
-    <li><b>Interferencia</b>: baja la precisión. Afecta a cables sin apantallar y al Wi-Fi.</li>
+    <li><b>Interferencia</b> <span class="tag t-ok">confirmado</span>: es una <b>condición del lugar de combate</b> (zona industrial, sala de máquinas del Gimnasio 1), no un efecto de un movimiento. Mientras está activa baja la precisión (×0,75) de UTP y Wi-Fi; FTP, STP y fibra son inmunes. Causa real en cobre: motores, fluorescentes y cables de corriente; el Wi-Fi sufre además interferencias de otras redes y aparatos (microondas, canales solapados).</li>
     <li><b>Cifrado</b>: tus movimientos no se pueden revelar ni copiar.</li>
     <li><b>Revelado</b>: el rival ve tu información (tipo, vida, movimientos o debilidad).</li>
   </ul>
@@ -196,12 +197,12 @@ tr.del td{opacity:.6}tr.del td:first-child{text-decoration:line-through}
   <div class="tbl"><table id="moves">
     <thead><tr><th>Movimiento</th><th>Capa</th><th>Rol</th><th>Efecto en combate</th><th>Qué enseña</th></tr></thead>
     <tbody>
-      <tr data-l="1"><td>UTP <span class="tag t-pend">cambia</span></td><td><span class="chip c1">Física</span></td><td>Ataque</td><td>Daño medio, muchos usos. Afectado por Interferencia</td><td>El cable más común; sin apantallar</td></tr>
-      <tr data-l="1"><td>FTP (cable) <span class="tag t-pend">cambia</span></td><td><span class="chip c1">Física</span></td><td>Ataque</td><td>Daño medio-bajo; te limpia la Interferencia y te protege de ella 3 turnos</td><td>Apantallado general con lámina: protege de interferencias</td></tr>
+      <tr data-l="1"><td>UTP <span class="tag t-pend">cambia</span></td><td><span class="chip c1">Física</span></td><td>Ataque</td><td>Daño medio, muchos usos. Afectado por la Interferencia del lugar</td><td>El cable más común; sin apantallar</td></tr>
+      <tr data-l="1"><td>FTP (cable) <span class="tag t-pend">cambia</span></td><td><span class="chip c1">Física</span></td><td>Ataque</td><td>Daño medio-bajo; inmune a la Interferencia del lugar</td><td>Apantallado general con lámina: protege de interferencias</td></tr>
       <tr data-l="1"><td>STP (cable) <span class="tag t-pend">cambia</span></td><td><span class="chip c1">Física</span></td><td>Ataque + Defensa</td><td>Daño medio y sube tu defensa; pocos usos</td><td>Cada par apantallado: más protección, más caro y grueso</td></tr>
       <tr data-l="1"><td>Fibra multimodo <span class="tag t-pend">cambia</span></td><td><span class="chip c1">Física</span></td><td>Ataque</td><td>Daño alto; ignora Interferencia</td><td>Luz, no electricidad: inmune a interferencias; distancias cortas</td></tr>
       <tr data-l="1"><td>Fibra monomodo</td><td><span class="chip c1">Física</span></td><td>Ataque</td><td>Daño muy alto, prioridad alta, muy pocos usos</td><td>Láser, largas distancias, la más cara</td></tr>
-      <tr data-l="1"><td>Wi-Fi <span class="tag t-pend">cambia</span></td><td><span class="chip c1">Física</span></td><td>Ataque + Estado</td><td>Daño medio, precisión 80 %; aplica Interferencia al rival</td><td>Medio compartido por radio; interferencias</td></tr>
+      <tr data-l="1"><td>Wi-Fi <span class="tag t-pend">cambia</span></td><td><span class="chip c1">Física</span></td><td>Ataque</td><td>Ataque simple, daño medio, precisión 80 % (regla de juego). Afectado por la Interferencia del lugar</td><td>Medio compartido por radio; sufre interferencias de otras redes y aparatos</td></tr>
       <tr data-l="2"><td>Ethernet</td><td><span class="chip c2">Enlace</span></td><td>Ataque</td><td>Daño medio estándar</td><td>Envía tramas a una MAC concreta</td></tr>
       <tr data-l="2"><td>Spanning Tree <span class="tag t-pend">cambia</span></td><td><span class="chip c2">Enlace</span></td><td>Defensa</td><td>Quita tus estados negativos y te protege de nuevos durante 3 turnos</td><td>Corta los bucles antes de que tumben la red: prevenir mejor que curar</td></tr>
       <tr data-l="2"><td>ARP</td><td><span class="chip c2">Enlace</span></td><td>Estado</td><td>"Resuelve" al rival: baja su evasión</td><td>Traduce IP → MAC (entre capa 2 y 3)</td></tr>
@@ -252,7 +253,7 @@ tr.del td{opacity:.6}tr.del td:first-child{text-decoration:line-through}
   <h2>Captura y redes</h2>
   <p>Cada criatura salvaje es un dispositivo sin red. Para capturarla se le asigna una <b>IP de host utilizable</b> en una de tus <b>redes de captura</b> (el equivalente a las bolas).</p>
   <h3>Redes por clase <span class="tag t-ok">confirmado</span></h3>
-  <p>Una criatura se captura con una red de su clase <b>o superior</b> (C &lt; B &lt; A). Al principio todas son de clase C.</p>
+  <p>Una criatura se captura con una red de su clase <b>o superior</b> (C &lt; B &lt; A) en las Regiones 1 y 2 (las clases son un peldaño didáctico). Al principio todas son de clase C. La <b>notación CIDR</b> se muestra siempre desde el principio (<code>192.168.1.0/24</code> junto a <code>255.255.255.0</code>). <span class="tag t-ok">confirmado</span></p>
   <div class="tbl"><table>
     <thead><tr><th>Red</th><th>Ejemplo</th><th>Máscara</th><th>Hosts</th><th>Lo que enseña</th><th>Región</th></tr></thead>
     <tbody>
@@ -263,6 +264,8 @@ tr.del td{opacity:.6}tr.del td:first-child{text-decoration:line-through}
   <p>Rangos privados reales (RFC 1918): <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>. El juego explica que las clases son un sistema antiguo y que hoy se usa CIDR.</p>
   <h3>Redes de subred específicas <span class="tag t-ok">confirmado</span></h3>
   <p>Desde la Región 3, algunas criaturas solo se conectan a una subred concreta, como las bolas especiales de otros juegos del género. Ejemplo: <code>192.168.10.64/26</code>, "la red del laboratorio". El alumno calcula su rango (<code>.65</code>–<code>.126</code>) para elegir una IP válida. Más adelante crea él mismo sus subredes.</p>
+  <h3>Región 3: el fin de las clases (CIDR) <span class="tag t-ok">confirmado</span></h3>
+  <p>Un personaje explica que las clases están obsoletas desde 1993 (CIDR). A partir de ahí las redes de captura son bloques CIDR de cualquier tamaño (p. ej. <code>172.16.32.0/20</code>, <code>10.4.0.0/22</code>) y la regla "clase igual o superior" pasa a ser "<b>red con al menos N hosts</b>": la criatura dice, por ejemplo, que necesita una red para 50 hosts y el alumno elige o crea un prefijo que dé suficientes (<code>/26</code> = 62). Los requisitos de subred concretos se mantienen. Solo afecta a las Regiones 3 y 4.</p>
   <h3>Bola APIPA <span class="tag t-ok">confirmado</span></h3>
   <ul>
     <li>No hay que escribir IP: la criatura se pone una <code>169.254.x.x</code>, como un equipo que no encuentra servidor DHCP.</li>
@@ -274,7 +277,7 @@ tr.del td{opacity:.6}tr.del td:first-child{text-decoration:line-through}
   <ul>
     <li>Fuera de la red elegida → no se conecta.</li>
     <li>Dirección de red o de broadcast → no se conecta (no son direcciones de host).</li>
-    <li>IP ya en uso → <b>conflicto de IP</b>: la criatura queda bloqueada hasta reasignar una IP libre.</li>
+    <li>IP ya en uso → <b>conflicto de IP</b>: <b>las dos criaturas</b> (la recién asignada y la que ya tenía la IP) quedan bloqueadas; reasignar una IP libre a cualquiera de ellas desbloquea a ambas. <span class="tag t-ok">confirmado</span></li>
     <li>IP de la puerta de enlace → <span class="tag t-pend">ver decisión 6</span></li>
     <li>Formato inválido (octeto mayor que 255, faltan octetos) → no se conecta.</li>
   </ul>
@@ -289,10 +292,25 @@ tr.del td{opacity:.6}tr.del td:first-child{text-decoration:line-through}
     <tbody>
       <tr><td>1</td><td><span class="chip c1">Física</span></td><td>Red clase C; solo se elige la IP del host</td><td>Cable desconectado, cable dañado o puerto equivocado, switch apagado</td></tr>
       <tr><td>2</td><td><span class="chip c2">Enlace</span></td><td>Red clase B; la criatura debe estar en la VLAN correcta</td><td>MAC, tabla del switch, VLAN mal asignada, <b>bucle entre switches</b> (tormenta de broadcast: la red se satura y todos los LEDs parpadean)</td></tr>
-      <tr><td>3</td><td><span class="chip c3">Red</span></td><td>Red clase A; subredes específicas; máscara y puerta de enlace</td><td>IP, máscara o puerta de enlace erróneas, rutas</td></tr>
+      <tr><td>3</td><td><span class="chip c3">Red</span></td><td>Fin de las clases: redes CIDR y "al menos N hosts"; subredes específicas; máscara y puerta de enlace</td><td>IP, máscara o puerta de enlace erróneas, rutas</td></tr>
       <tr><td>4</td><td><span class="chip c4">Transporte</span> <span class="chip c7">Aplicación</span></td><td>DHCP frente a IP estática; puertos</td><td>Firewall/ACL, puertos cerrados, DNS y DHCP caídos</td></tr>
     </tbody></table></div>
   <p>Cada gimnasio tiene dos fases: un <b>puzzle de diagnóstico</b> de abajo hacia arriba (cable → enlace → IP → puertos → servicios) y el <b>combate contra el líder</b>, que solo se abre cuando la red funciona.</p>
+</section>
+
+<section id="pueblos">
+  <h2>Pueblos y topologías <span class="tag t-ok">confirmado</span></h2>
+  <p>Cada pueblo lleva el nombre de una topología, su mapa tiene esa forma y un evento por pueblo muestra su debilidad o fortaleza.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Región</th><th>Pueblo</th><th>Forma del mapa</th><th>Evento / lo que enseña</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Pueblo Bus (inicio)</td><td>Una única calle larga</td><td>Si se corta la calle, todo el pueblo queda aislado: punto único de fallo</td></tr>
+      <tr><td>1</td><td>Ciudad Estrella (Gimnasio Física)</td><td>Plaza central = switch, con calles a cada casa</td><td>Cableado estructurado: cada equipo con su cable al centro</td></tr>
+      <tr><td>2</td><td>Villa Anillo</td><td>Calle circular</td><td>Si se corta un tramo, se va por el otro lado: doble anillo</td></tr>
+      <tr><td>2</td><td>Ciudad Árbol (Gimnasio Enlace)</td><td>Ramas jerárquicas</td><td>Switches de núcleo, distribución y acceso</td></tr>
+      <tr><td>3</td><td>Ciudad Malla (Gimnasio Red)</td><td>Muchas calles interconectadas</td><td>Redundancia y enrutamiento</td></tr>
+      <tr><td>4</td><td>Metrópolis Híbrida (Gimnasios Transporte y Aplicación)</td><td>Barrios con distintas formas</td><td>Las redes reales mezclan topologías</td></tr>
+    </tbody></table></div>
 </section>
 
 <section id="guardado">

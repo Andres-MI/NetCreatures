@@ -42,11 +42,17 @@ Cada movimiento es un protocolo, tecnología o herramienta real y se comporta co
 
 **Siglas repetidas** (FTP cable / FTP protocolo, STP cable / Spanning Tree): el nombre en el juego lo deja claro y la ficha explica la diferencia.
 
-**Interacciones reales entre movimientos:** el apantallado y la fibra ignoran las interferencias del Wi-Fi; el Sniffer copia lo que va sin cifrar (HTTP, FTP) pero no lo cifrado (HTTPS, VPN); Retransmisión no funciona tras UDP; NAT solo deja pasar respuestas; IPv6 no necesita NAT.
+**Interacciones reales entre movimientos:** el apantallado (FTP, STP) y la fibra son inmunes a la interferencia electromagnética del lugar de combate; el Sniffer copia solo los movimientos `sniffable` (HTTP, FTP protocolo) y los cifrados (HTTPS, VPN) se muestran como "cifrado"; Retransmisión no funciona tras UDP; NAT solo deja pasar respuestas; IPv6 no necesita NAT (pero el Firewall sí le afecta).
+
+**Reglas de combate confirmadas:**
+- **NAT**: "atacaste" = usaste un movimiento de rol Ataque en tu acción anterior, aunque fallara; el turno en que activas NAT no cuenta. Los movimientos de estado del rival siguen funcionando; ICMP y Escaneo fallan.
+- **Firewall**: el jugador elige la capa; la IA elige la capa que más ha usado el rival. Bloquea todos los movimientos de esa capa (ataque, estado e info).
+- **ACL**: el jugador elige entre los movimientos ya vistos del rival.
+- **TCP / FTP (2 turnos)**: cambiar de criatura o ser derrotado los cancela. **SMTP** llega igualmente (el correo ya se envió); VLAN/Proxy se aplican al llegar.
 
 ### 3.1 Estados
 
-- **Interferencia**: baja la precisión. Afecta a cables sin apantallar y al Wi-Fi.
+- **Interferencia** (condición del **lugar de combate**, no de un movimiento): zonas como una zona industrial o la sala de máquinas del Gimnasio 1. Mientras está activa, baja la precisión de UTP y Wi-Fi (×0,75, valor en `balance.json`); FTP, STP y fibra son inmunes. Realidad: en cobre la causan motores, fluorescentes y cables de corriente; el Wi-Fi sufre además interferencias de otras redes y aparatos (microondas, canales solapados).
 - **Cifrado**: tus movimientos no se pueden revelar ni copiar.
 - **Revelado**: el rival ve tu información (tipo, vida, movimientos o debilidad).
 
@@ -56,12 +62,12 @@ Roles: **Ataque** (hace daño), **Estado** (cambia estadísticas o estados), **D
 
 | Movimiento | Capa | Rol | Efecto en combate | Qué enseña |
 |---|---|---|---|---|
-| UTP | 1 | Ataque | Daño medio, muchos usos. Afectado por Interferencia | El cable más común; sin apantallar |
-| FTP (cable) | 1 | Ataque | Daño medio-bajo; limpia tu Interferencia y te protege de ella 3 turnos | Apantallado general con lámina: protege de interferencias |
+| UTP | 1 | Ataque | Daño medio, muchos usos. Afectado por la Interferencia del lugar | El cable más común; sin apantallar |
+| FTP (cable) | 1 | Ataque | Daño medio-bajo; inmune a la Interferencia del lugar | Apantallado general con lámina: protege de interferencias |
 | STP (cable) | 1 | Ataque + Defensa | Daño medio y sube tu defensa; pocos usos | Cada par apantallado: más protección, más caro y grueso |
 | Fibra multimodo | 1 | Ataque | Daño alto; ignora Interferencia | Luz, no electricidad: inmune a interferencias; distancias cortas |
 | Fibra monomodo | 1 | Ataque | Daño muy alto, prioridad alta, muy pocos usos | Láser, largas distancias, la más cara |
-| Wi-Fi | 1 | Ataque + Estado | Daño medio, precisión 80 % (regla de juego); aplica Interferencia al rival (pendiente de rediseño, ver nota) | Medio compartido por radio; sufre interferencias de otras redes y aparatos |
+| Wi-Fi | 1 | Ataque | Ataque simple, daño medio, precisión 80 % (regla de juego). Afectado por la Interferencia del lugar | Medio compartido por radio; sufre interferencias de otras redes y aparatos |
 | Ethernet | 2 | Ataque | Daño medio estándar | Envía tramas a una MAC concreta |
 | Spanning Tree | 2 | Defensa | Quita tus estados negativos y te protege de nuevos 3 turnos | Corta los bucles antes de que tumben la red: prevenir mejor que curar |
 | ARP | 2 | Estado | "Resuelve" al rival: baja su evasión | Traduce IP → MAC (entre capa 2 y 3) |
@@ -88,6 +94,8 @@ Roles: **Ataque** (hace daño), **Estado** (cambia estadísticas o estados), **D
 | FTP (20/21, protocolo) | 7 | Ataque | Daño alto en 2 turnos; el Sniffer puede copiarlo | Transferencia de archivos sin cifrar |
 | Proxy | 7 | Defensa | El siguiente ataque recibido hace la mitad de daño | Intermediario entre cliente y servidor |
 
+Los combates pueden tener un **entorno** con condiciones activas (p. ej. `interference`), definido en los datos (`docs/data_schemas.md`).
+
 Los valores numéricos son orientativos y se ajustan en `data/moves.json`.
 
 **Movimientos quitados:** Coaxial, Bluetooth, Enrutamiento, POP3, SSH/Telnet (reservados para legendarios), DHCP (solo captura) y Broadcast (pasa a ser una avería del Gimnasio 2).
@@ -98,7 +106,7 @@ Cada criatura salvaje es un dispositivo sin red. Para capturarla se le asigna un
 
 ### 4.1 Redes por clase
 
-Una criatura se captura con una red de su clase **o superior** (C < B < A). Es una **regla de juego**: en la realidad la clase no limita qué equipos se conectan. Al principio todas son de clase C.
+Una criatura se captura con una red de su clase **o superior** (C < B < A) en las Regiones 1 y 2. Es una **regla de juego** y un peldaño didáctico: en la realidad la clase no limita qué equipos se conectan. Al principio todas son de clase C. La **notación CIDR se muestra siempre desde el principio** (`192.168.1.0/24` junto a `255.255.255.0`).
 
 | Red | Ejemplo | Máscara | Hosts | Lo que enseña | Región |
 |---|---|---|---|---|---|
@@ -108,9 +116,13 @@ Una criatura se captura con una red de su clase **o superior** (C < B < A). Es u
 
 Rangos privados reales (RFC 1918): `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`. El juego explica que las clases son un sistema antiguo y que hoy se usa CIDR.
 
+### 4.1b Región 3: el fin de las clases (CIDR)
+
+Un personaje explica que las clases están obsoletas desde 1993 (CIDR). Desde ahí las redes de captura son **bloques CIDR de cualquier tamaño** (p. ej. `172.16.32.0/20`, `10.4.0.0/22`) y la regla "clase igual o superior" se sustituye por "**red con al menos N hosts**": la criatura dice que necesita una red para, p. ej., 50 hosts y el alumno elige o crea un prefijo que dé suficientes (`/26` = 62). Los requisitos de subred concretos (§4.2) se mantienen. Solo afecta a las Regiones 3 y 4.
+
 ### 4.2 Redes de subred específicas (desde la Región 3)
 
-Algunas criaturas solo se conectan a una subred concreta (p. ej. `192.168.10.64/26`, "la red del laboratorio"). El alumno calcula su rango (`.65`–`.126`) para elegir una IP válida. Más adelante crea él mismo sus subredes. Cada criatura indica su requisito en `creatures.json` (`capture_requirement`: clase mínima o subred concreta).
+Algunas criaturas solo se conectan a una subred concreta (p. ej. `192.168.10.64/26`, "la red del laboratorio"). El alumno calcula su rango (`.65`–`.126`) para elegir una IP válida. Más adelante crea él mismo sus subredes. Cada criatura indica su requisito en `creatures.json` (`capture_requirement`: clase mínima, subred concreta o mínimo de hosts).
 
 ### 4.3 Bola APIPA
 
@@ -121,13 +133,13 @@ Algunas criaturas solo se conectan a una subred concreta (p. ej. `192.168.10.64/
 
 ### 4.4 Bola maestra: Reserva DHCP
 
-Al lanzarla, el juego explica que el servidor DHCP tiene una reserva que asocia la MAC del dispositivo a una IP fija, y la criatura queda capturada automáticamente. **Regla de juego:** la reserva se crea al momento con la siguiente IP libre de la red elegida; en la realidad la configura el administrador. **Nunca falla.** Es rara. Necesita el Router como servidor DHCP (Región 4, §4.6).
+Al lanzarla, el juego explica que el servidor DHCP tiene una reserva que asocia la MAC del dispositivo a una IP fija, y la criatura queda capturada automáticamente. **Regla de juego:** el jugador elige la red (con Router); la reserva se crea al momento con la siguiente IP libre, que se muestra ("Reserva: 192.168.1.23 → <MAC>"); en la realidad la configura el administrador. **Nunca falla.** Es rara. Necesita el Router como servidor DHCP (Región 4, §4.6).
 
 ### 4.5 Validación (lógica pura en `src/network/`)
 
 - Fuera de la red elegida → no se conecta.
 - Dirección de red o de broadcast → no se conecta (no son direcciones de host).
-- IP ya en uso → **conflicto de IP**: la criatura queda bloqueada hasta reasignar una IP libre.
+- IP ya en uso → **conflicto de IP**: **las dos criaturas** (la recién asignada y la que ya tenía la IP) quedan bloqueadas; reasignar una IP libre a cualquiera de ellas desbloquea a ambas.
 - IP `.1` (puerta de enlace, ocupada por el Router) → conflicto, con efecto en toda la red (§4.6).
 - Formato inválido (octeto mayor que 255, faltan octetos) → no se conecta.
 
@@ -137,7 +149,7 @@ La puerta de enlace es fija en la `.1` y la ocupa el **Router**, un dispositivo 
 
 - Cada red de captura necesita su Router. Al conseguir una red nueva (clase B, A…) hace falta también su Router.
 - **Sin Router, la red no tiene salida**: sus criaturas no pueden salir de la base ni ir en el equipo.
-- El Router activa el **Servidor de la base** (almacén de criaturas), al que desde fuera solo se llega a través del Router. Sin Router no hay almacenamiento ni transferencia equipo ↔ almacén; si el equipo está lleno, no se puede capturar más.
+- El Router activa el **Servidor de la base** (almacén de criaturas), al que desde fuera solo se llega a través del Router. Sin Router no hay almacenamiento ni transferencia equipo ↔ almacén; el equipo es de 6 criaturas y el almacén es ilimitado en el MVP.
 - Asignar la `.1` a una criatura choca con el Router: **toda esa red pierde la salida** hasta arreglarlo.
 - Mejoras del Router: Región 3, enruta entre tus redes (mover criaturas de una red a otra); Región 4, hace de servidor DHCP (necesario para la Reserva DHCP) y de firewall.
 - El juego explica que la `.1` es una convención, no una obligación.
@@ -175,8 +187,21 @@ En cada región la captura añade un concepto de la capa de su gimnasio.
 |---|---|---|---|
 | 1 | Física (1) | Red clase C; solo se elige la IP del host | Cable desconectado, cable dañado o puerto equivocado, switch apagado |
 | 2 | Enlace (2) | Red clase B; la criatura debe estar en la VLAN correcta | MAC, tabla del switch, VLAN mal asignada, **bucle entre switches** (tormenta de broadcast: la red se satura y todos los LEDs parpadean) |
-| 3 | Red (3) | Red clase A; subredes específicas; máscara y puerta de enlace; mejora del Router (enrutado) | IP, máscara o puerta de enlace erróneas, rutas |
+| 3 | Red (3) | Fin de las clases: redes CIDR y "al menos N hosts"; subredes específicas; máscara y puerta de enlace; mejora del Router (enrutado) | IP, máscara o puerta de enlace erróneas, rutas |
 | 4 | Transporte (4) y Aplicación (7) | DHCP frente a IP estática; Router como DHCP y firewall; puertos | Firewall/ACL, puertos cerrados, DNS y DHCP caídos |
+
+### 6.1 Pueblos y topologías
+
+Cada pueblo lleva el nombre de una topología, su mapa tiene esa forma y tiene un evento que muestra su debilidad o fortaleza.
+
+| Región | Pueblo | Forma del mapa | Evento / lo que enseña |
+|---|---|---|---|
+| 1 | Pueblo Bus (inicio) | Una única calle larga | Si se corta, todo el pueblo queda aislado: punto único de fallo |
+| 1 | Ciudad Estrella (Gim. Física) | Plaza central = switch | Cableado estructurado |
+| 2 | Villa Anillo | Calle circular | Si se corta un tramo se va por el otro lado: doble anillo |
+| 2 | Ciudad Árbol (Gim. Enlace) | Switches jerárquicos | Núcleo, distribución y acceso |
+| 3 | Ciudad Malla (Gim. Red) | Muchas calles interconectadas | Redundancia y enrutamiento |
+| 4 | Metrópolis Híbrida (Gim. Transporte y Aplicación) | Barrios mixtos | Las redes reales mezclan topologías |
 
 Cada gimnasio tiene dos fases: **(1)** puzzle de diagnóstico de abajo hacia arriba (cable → enlace → IP → puertos → servicios), con herramientas que se desbloquean como objetos; **(2)** combate contra el líder, solo cuando la red funciona. Los LEDs y estados llevan forma o icono además de color.
 
