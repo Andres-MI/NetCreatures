@@ -13,6 +13,7 @@ const STATES: Array[String] = ["interference", "encrypted", "dns_cache", "firewa
 const STATS: Array[String] = ["atk", "def", "spd", "evasion", "accuracy"]
 const NET_KINDS: Array[String] = ["class", "subnet", "apipa", "dhcp_reservation"]
 const CLASS_PREFIX: Dictionary = {"C": 24, "B": 16, "A": 8}
+const CLASS_BLOCK: Dictionary = {"A": "10.0.0.0/8", "B": "172.16.0.0/12", "C": "192.168.0.0/16"}
 const FIELD_USE_KINDS: Array[String] = ["detect_hidden", "show_route", "travel_by_name", "tunnel_disguise"]
 
 ## Effect catalog: kind -> {"req": {param: type}, "opt": {param: type}, "target": default}.
@@ -146,8 +147,11 @@ static func ip_to_int(s: Variant) -> int:
 		return -1
 	var v: int = 0
 	for p: String in parts:
-		if p.is_empty() or not p.is_valid_int() or p.length() > 3 or (p.length() > 1 and p.begins_with("0")):
+		if p.is_empty() or p.length() > 3 or (p.length() > 1 and p.begins_with("0")):
 			return -1
+		for c: String in p:
+			if c < "0" or c > "9":
+				return -1
 		var n: int = p.to_int()
 		if n < 0 or n > 255:
 			return -1
@@ -163,6 +167,14 @@ static func _in_rfc1918(ip: int) -> bool:
 	return (ip & 0xFF000000) == 0x0A000000 \
 		or (ip & 0xFFF00000) == 0xAC100000 \
 		or (ip & 0xFFFF0000) == 0xC0A80000
+
+
+static func _class_block_ok(cls: String, ip: int) -> bool:
+	match cls:
+		"A": return ip == 0x0A000000
+		"B": return (ip & 0xFFF00000) == 0xAC100000
+		"C": return (ip & 0xFFFF0000) == 0xC0A80000
+	return false
 
 
 # ---------- type_chart ----------
@@ -551,6 +563,8 @@ static func validate_networks(d: Variant, balance: Dictionary) -> PackedStringAr
 			errs.append("%s > network: IPv4 no válida ('%s')." % [w, str(o["network"])])
 		if pf < 8 or pf > 30:
 			errs.append("%s > prefix: debe estar entre 8 y 30." % w)
+		if kind == "subnet" and pf >= 8 and pf < 16:
+			errs.append("%s > prefix: en 'subnet' debe estar entre 16 y 30." % w)
 		if ip < 0 or pf < 8 or pf > 30:
 			continue
 		if (ip & prefix_mask(pf)) != ip:
@@ -570,6 +584,8 @@ static func validate_networks(d: Variant, balance: Dictionary) -> PackedStringAr
 				if classes.has(cls):
 					errs.append("%s > class: la clase %s ya está definida en otra red." % [w, cls])
 				classes.append(cls)
+				if not _class_block_ok(str(cls), ip):
+					errs.append("%s > network: la clase %s privada debe estar en %s." % [w, cls, CLASS_BLOCK[cls]])
 			elif cls != null:
 				errs.append("%s > class: debe ser A, B o C." % w)
 		var gw: int = ip_to_int(o.get("gateway"))

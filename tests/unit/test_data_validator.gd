@@ -103,3 +103,45 @@ func test_gateway_outside_network() -> void:
 	d["networks"][0]["gateway"] = "192.168.2.1"
 	var errs: PackedStringArray = DataValidator.validate_networks(d, _read("balance.json"))
 	assert_true(_has_error(errs, "no pertenece a la red"), str(errs))
+
+
+func test_ip_rejects_signs_and_spaces() -> void:
+	assert_eq(DataValidator.ip_to_int("+1.2.3.4"), -1)
+	assert_eq(DataValidator.ip_to_int("1.2.3.+4"), -1)
+	assert_eq(DataValidator.ip_to_int("1. 2.3.4"), -1)
+	assert_eq(DataValidator.ip_to_int("-1.2.3.4"), -1)
+	assert_eq(DataValidator.ip_to_int("192.168.1.1"), 0xC0A80101)
+
+
+func test_class_network_must_be_in_private_block() -> void:
+	var bal: Dictionary = _read("balance.json")
+	var d: Dictionary = _read("capture_networks.json")
+	d["networks"][1]["network"] = "173.16.0.0"
+	d["networks"][1]["gateway"] = "173.16.0.1"
+	assert_true(_has_error(DataValidator.validate_networks(d, bal), "clase B privada"))
+	d = _read("capture_networks.json")
+	d["networks"][0]["network"] = "10.1.0.0"
+	d["networks"][0]["gateway"] = "10.1.0.1"
+	assert_true(_has_error(DataValidator.validate_networks(d, bal), "clase C privada"))
+	d = _read("capture_networks.json")
+	d["networks"][2]["network"] = "10.0.0.0"
+	d["networks"][2]["prefix"] = 16
+	assert_true(_has_error(DataValidator.validate_networks(d, bal), "prefix"))
+
+
+func test_subnet_network_prefix_range_16_30() -> void:
+	var bal: Dictionary = _read("balance.json")
+	var d: Dictionary = _read("capture_networks.json")
+	d["networks"].append({"id":"sub","name":"Sub","kind":"subnet","class":null,"network":"10.0.0.0",
+		"prefix":12,"gateway":"10.0.0.1","region_unlocked":2,"failure_rate":0.0,"needs_router":true,"description":"x"})
+	assert_true(_has_error(DataValidator.validate_networks(d, bal), "entre 16 y 30"))
+
+
+func test_icmp_reveals_type_and_hp() -> void:
+	var d: Dictionary = _read("moves.json")
+	var whats: Array = []
+	for m: Dictionary in d["moves"]:
+		if m["id"] == "icmp":
+			for e: Dictionary in m["effects"]:
+				whats.append(e["params"]["what"])
+	assert_true(whats.has("type") and whats.has("hp") and not whats.has("weakness"), str(whats))

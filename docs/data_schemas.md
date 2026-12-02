@@ -191,7 +191,7 @@ Raíz: `{"schema": 1, "networks": [ ... ]}`.
 | `kind` | enum | R | `class`, `subnet`, `apipa`, `dhcp_reservation`. |
 | `class` | "A"\|"B"\|"C"\|null | R | Solo `kind=class` lo lleva no nulo. Coherencia: C→/24, B→/16, A→/8. |
 | `network` | IPv4 string o null | R | `null` solo en `dhcp_reservation`. Dirección **de red** del prefijo (bits de host a 0). `class`/`subnet`: dentro de RFC 1918 (`10/8`, `172.16/12`, `192.168/16`). `apipa`: exactamente `169.254.0.0`. |
-| `prefix` | int o null | R | 8–30; `null` solo en `dhcp_reservation`. `apipa`: 16. |
+| `prefix` | int o null | R | `class`: 8, 16 o 24 según clase; `subnet`: 16–30; `null` solo en `dhcp_reservation`. `apipa`: 16. |
 | `gateway` | IPv4 o null | R | Almacenada explícita. Para `class`/`subnet` **debe ser `network+1`** (convención del juego, no obligación técnica; el validador la exige para mantener coherente la regla `.1`) y host utilizable. `null` en `apipa` y `dhcp_reservation`. |
 | `region_unlocked` | int | R | 1–4. Clase C→1, B→2, A→3 por design; no se fuerza. |
 | `failure_rate` | number o string | R | 0–1. Solo `apipa` puede ser >0. Puede ser el literal `"@balance.capture.apipa_failure_rate"`, que el loader resuelve (una sola fuente del valor). |
