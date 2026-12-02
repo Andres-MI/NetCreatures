@@ -124,6 +124,15 @@ tr.del td{opacity:.6}tr.del td:first-child{text-decoration:line-through}
 
   <div class="decision">
     <h3>6. Aprender qué es la puerta de enlace <span class="tag t-pend">pendiente</span></h3>
+    <p><b>Propuesta nueva (fija en <code>.1</code>): el Router de la base.</b> Cada red de captura necesita un <b>Router</b>, un dispositivo especial que ocupa la <code>.1</code> y es la puerta de enlace. Se ve en la base como un dispositivo más.</p>
+    <ul>
+      <li><b>Sin Router, la red no tiene salida</b>: sus criaturas no pueden salir de la base ni ir en tu equipo. Al conseguir una red nueva (clase B, A…) también necesitas su Router.</li>
+      <li><b>El Router activa el Servidor de la base</b> (el almacén de criaturas). Desde fuera solo se llega al Servidor a través del Router, así que sin él no puedes guardar criaturas ni transferirlas entre tu equipo y el almacén. Si el equipo está lleno y no hay Router, no puedes capturar más.</li>
+      <li><b>Asignar la <code>.1</code> a una criatura</b> choca con el Router: toda esa red se queda sin salida hasta arreglarlo.</li>
+      <li><b>El Router mejora con las regiones</b>: Región 3, enruta entre tus redes (mover criaturas de una red a otra); Región 4, hace de servidor DHCP (necesario para la Reserva DHCP) y de firewall.</li>
+      <li>El juego explica que la <code>.1</code> es una convención, no una obligación.</li>
+    </ul>
+    <p>Las ideas de abajo quedan como alternativas o complementos (D, E y F siguen valiendo en la Región 3).</p>
     <p>Idea central: la puerta de enlace es <b>la salida de tu red hacia las demás</b>, y no tiene por qué ser la <code>.1</code>. Ideas combinables:</p>
     <ul class="opts">
       <li class="rec"><b>A · No siempre es la .1.</b> Cada red de captura tiene su puerta de enlace en una posición distinta (<code>.1</code>, <code>.254</code>, <code>.100</code>…), definida en los datos. El alumno la consulta en la base, como con <code>ipconfig</code>, antes de elegir IP.</li>
@@ -167,8 +176,16 @@ tr.del td{opacity:.6}tr.del td:first-child{text-decoration:line-through}
 
 <section id="movimientos">
   <h2>Movimientos</h2>
-  <p>Cada movimiento es un protocolo o tecnología real y se comporta como tal. La ficha muestra capa, puerto y función real. Cada especie tiene su propia lista de movimientos (algunos exclusivos) para que los combates varíen. Los efectos se programan una vez y se reutilizan: un movimiento nuevo es solo una entrada en los datos.</p>
-  <div class="note">Algunas siglas se repiten entre capas: <b>FTP</b> (cable apantallado / protocolo de transferencia) y <b>STP</b> (cable apantallado / Spanning Tree). Se aprovecha para enseñarlo: el nombre en el juego lo deja claro y la ficha explica la diferencia.</div>
+  <p>Cada movimiento es un protocolo, tecnología o herramienta real y se comporta como tal. Todos sirven en combate; algunos también fuera (<a href="#campo">movimientos de campo</a>). Cada especie tiene su propia lista, con algunos exclusivos, para que los combates varíen.</p>
+  <div class="note">Los movimientos se relacionan entre sí igual que en la realidad: el apantallado y la fibra ignoran las interferencias del Wi-Fi, el Sniffer copia lo que va sin cifrar (HTTP, FTP) pero no lo cifrado (HTTPS, VPN), Retransmisión no funciona tras UDP, Spanning Tree evita la tormenta de Broadcast, NAT esconde de ICMP y del Escaneo.</div>
+  <h3>Estados que aparecen</h3>
+  <ul>
+    <li><b>Interferencia</b>: baja la precisión. Afecta a cables sin apantallar y al Wi-Fi.</li>
+    <li><b>Tormenta de broadcast</b>: pierdes el turno. Aparece si abusas de Broadcast sin Spanning Tree.</li>
+    <li><b>Cifrado</b>: tus movimientos no se pueden revelar ni copiar.</li>
+    <li><b>Revelado</b>: el rival ve tu información (tipo, vida, movimientos o debilidad).</li>
+  </ul>
+  <p>Roles: <b>Ataque</b> hace daño, <b>Estado</b> cambia estadísticas o estados, <b>Defensa</b> te protege, <b>Info</b> revela datos del rival. Leyenda: <span class="tag t-new">nuevo</span> <span class="tag t-pend">cambia</span></p>
   <div class="filters" role="group" aria-label="Filtrar por capa">
     <button type="button" data-f="all" aria-pressed="true">Todas</button>
     <button type="button" data-f="1" aria-pressed="false">Física</button>
@@ -178,75 +195,57 @@ tr.del td{opacity:.6}tr.del td:first-child{text-decoration:line-through}
     <button type="button" data-f="7" aria-pressed="false">Aplicación</button>
   </div>
   <div class="tbl"><table id="moves">
-    <thead><tr><th>Movimiento</th><th>Capa</th><th>Efecto (propuesta)</th></tr></thead>
+    <thead><tr><th>Movimiento</th><th>Capa</th><th>Rol</th><th>Efecto en combate</th><th>Qué enseña</th></tr></thead>
     <tbody>
-      <tr data-l="1"><td>UTP</td><td><span class="chip c1">Física</span></td><td>Daño medio; sensible a interferencias</td></tr>
-      <tr data-l="1"><td>FTP (cable)</td><td><span class="chip c1">Física</span></td><td>Daño medio; ignora las interferencias del rival</td></tr>
-      <tr data-l="1"><td>STP (cable)</td><td><span class="chip c1">Física</span></td><td>Como FTP, más daño y más lento</td></tr>
-      <tr data-l="1"><td>Fibra multimodo</td><td><span class="chip c1">Física</span></td><td>Daño alto</td></tr>
-      <tr data-l="1"><td>Fibra monomodo</td><td><span class="chip c1">Física</span></td><td>Daño muy alto, prioridad alta, pocos usos</td></tr>
-      <tr data-l="1"><td>Wi-Fi</td><td><span class="chip c1">Física</span></td><td>Daño medio, puede fallar (interferencias)</td></tr>
-      <tr data-l="1" class="del"><td>Coaxial <span class="tag t-del">quitar</span></td><td><span class="chip c1">Física</span></td><td>Obsoleto en redes locales actuales</td></tr>
-      <tr data-l="1" class="del"><td>Bluetooth <span class="tag t-del">quitar</span></td><td><span class="chip c1">Física</span></td><td>No es una tecnología de red local</td></tr>
-      <tr data-l="2"><td>Ethernet</td><td><span class="chip c2">Enlace</span></td><td>Daño medio estándar (envía tramas)</td></tr>
-      <tr data-l="2"><td>ARP</td><td><span class="chip c2">Enlace</span></td><td>Sin daño: "resuelve" al rival, baja su evasión. Trabaja entre capa 2 y 3 (IP → MAC)</td></tr>
-      <tr data-l="2"><td>VLAN (802.1Q)</td><td><span class="chip c2">Enlace</span></td><td>Aísla: reduce el daño recibido 1 turno</td></tr>
-      <tr data-l="2"><td>Spanning Tree</td><td><span class="chip c2">Enlace</span></td><td>Corta bucles: anula los efectos repetidos del rival</td></tr>
-      <tr data-l="2"><td>Sniffer <span class="tag t-new">nuevo</span></td><td><span class="chip c2">Enlace</span></td><td>Ver <a href="#herramientas">Herramientas</a></td></tr>
-      <tr data-l="3"><td>IPv4</td><td><span class="chip c3">Red</span></td><td>Daño medio estándar</td></tr>
-      <tr data-l="3"><td>IPv6</td><td><span class="chip c3">Red</span></td><td>Algo más de daño, menos usos</td></tr>
-      <tr data-l="3"><td>ICMP (ping)</td><td><span class="chip c3">Red</span></td><td>Sin daño: revela tipo y estadísticas del rival</td></tr>
-      <tr data-l="3"><td>NAT</td><td><span class="chip c3">Red</span></td><td>Oculta: sube la evasión propia</td></tr>
-      <tr data-l="3" class="del"><td>Enrutamiento <span class="tag t-del">quitar</span></td><td><span class="chip c3">Red</span></td><td>Efecto poco claro; lo sustituyen Firewall y ACL</td></tr>
-      <tr data-l="3"><td>Firewall <span class="tag t-new">nuevo</span></td><td><span class="chip c3">Red</span></td><td>Ver <a href="#herramientas">Herramientas</a></td></tr>
-      <tr data-l="3"><td>ACL <span class="tag t-new">nuevo</span></td><td><span class="chip c3">Red</span></td><td>Ver <a href="#herramientas">Herramientas</a></td></tr>
-      <tr data-l="3"><td>VPN <span class="tag t-new">nuevo</span></td><td><span class="chip c3">Red</span></td><td>Ver <a href="#herramientas">Herramientas</a></td></tr>
-      <tr data-l="4"><td>TCP</td><td><span class="chip c4">Transporte</span></td><td>2 turnos: "SYN → SYN-ACK" (sin daño), luego "ACK + datos": nunca falla</td></tr>
-      <tr data-l="4"><td>UDP</td><td><span class="chip c4">Transporte</span></td><td>Instantáneo, daño medio, precisión 70 % (no confirma la entrega)</td></tr>
-      <tr data-l="4"><td>Retransmisión</td><td><span class="chip c4">Transporte</span></td><td>Si tu ataque anterior falló, lo repite sin fallo</td></tr>
-      <tr data-l="4"><td>Control de flujo</td><td><span class="chip c4">Transporte</span></td><td>Baja la velocidad del rival</td></tr>
-      <tr data-l="4"><td>Escaneo de puertos <span class="tag t-new">nuevo</span></td><td><span class="chip c4">Transporte</span></td><td>Ver <a href="#herramientas">Herramientas</a></td></tr>
-      <tr data-l="7"><td>DNS (53)</td><td><span class="chip c7">Aplicación</span></td><td>Sin daño: revela la debilidad del rival</td></tr>
-      <tr data-l="7" class="del"><td>DHCP (67/68) <span class="tag t-del">quitar</span></td><td><span class="chip c7">Aplicación</span></td><td>DHCP queda solo para la captura (Región 4 y posible Reserva DHCP)</td></tr>
-      <tr data-l="7"><td>HTTP (80)</td><td><span class="chip c7">Aplicación</span></td><td>Daño medio; el Sniffer del rival puede leerlo</td></tr>
-      <tr data-l="7"><td>HTTPS (443)</td><td><span class="chip c7">Aplicación</span></td><td>Daño medio; no se puede revelar ni copiar (cifrado)</td></tr>
-      <tr data-l="7"><td>SMTP (25)</td><td><span class="chip c7">Aplicación</span></td><td>Daño retardado: llega el turno siguiente</td></tr>
-      <tr data-l="7"><td>IMAP (143)</td><td><span class="chip c7">Aplicación</span></td><td>Cura según el daño recibido el turno anterior</td></tr>
-      <tr data-l="7" class="del"><td>POP3 (110) <span class="tag t-del">quitar</span></td><td><span class="chip c7">Aplicación</span></td><td>Redundante con IMAP; puede quedar en la ficha como comparación</td></tr>
-      <tr data-l="7"><td>FTP (20/21, protocolo)</td><td><span class="chip c7">Aplicación</span></td><td>Daño alto, 2 turnos (transferencia)</td></tr>
-      <tr data-l="7" class="del"><td>SSH / Telnet <span class="tag t-del">quitar</span></td><td><span class="chip c7">Aplicación</span></td><td>Se reservan para los legendarios (Sesión)</td></tr>
-      <tr data-l="7"><td>Proxy <span class="tag t-new">nuevo</span></td><td><span class="chip c7">Aplicación</span></td><td>Ver <a href="#herramientas">Herramientas</a></td></tr>
+      <tr data-l="1"><td>UTP <span class="tag t-pend">cambia</span></td><td><span class="chip c1">Física</span></td><td>Ataque</td><td>Daño medio, muchos usos. Afectado por Interferencia</td><td>El cable más común; sin apantallar</td></tr>
+      <tr data-l="1"><td>FTP (cable) <span class="tag t-pend">cambia</span></td><td><span class="chip c1">Física</span></td><td>Ataque</td><td>Daño medio-bajo; te limpia la Interferencia y te protege de ella 3 turnos</td><td>Apantallado general con lámina: protege de interferencias</td></tr>
+      <tr data-l="1"><td>STP (cable) <span class="tag t-pend">cambia</span></td><td><span class="chip c1">Física</span></td><td>Ataque + Defensa</td><td>Daño medio y sube tu defensa; pocos usos</td><td>Cada par apantallado: más protección, más caro y grueso</td></tr>
+      <tr data-l="1"><td>Fibra multimodo <span class="tag t-pend">cambia</span></td><td><span class="chip c1">Física</span></td><td>Ataque</td><td>Daño alto; ignora Interferencia</td><td>Luz, no electricidad: inmune a interferencias; distancias cortas</td></tr>
+      <tr data-l="1"><td>Fibra monomodo</td><td><span class="chip c1">Física</span></td><td>Ataque</td><td>Daño muy alto, prioridad alta, muy pocos usos</td><td>Láser, largas distancias, la más cara</td></tr>
+      <tr data-l="1"><td>Wi-Fi <span class="tag t-pend">cambia</span></td><td><span class="chip c1">Física</span></td><td>Ataque + Estado</td><td>Daño medio, precisión 80 %; aplica Interferencia al rival</td><td>Medio compartido por radio; interferencias</td></tr>
+      <tr data-l="2"><td>Ethernet</td><td><span class="chip c2">Enlace</span></td><td>Ataque</td><td>Daño medio estándar</td><td>Envía tramas a una MAC concreta</td></tr>
+      <tr data-l="2"><td>Broadcast <span class="tag t-new">nuevo</span></td><td><span class="chip c2">Enlace</span></td><td>Ataque</td><td>El daño sube con cada uso seguido; al tercero provoca Tormenta de broadcast (pierdes turno) salvo con Spanning Tree</td><td>Tramas a todos (FF:FF:FF:FF:FF:FF); tormentas de broadcast</td></tr>
+      <tr data-l="2"><td>Spanning Tree <span class="tag t-pend">cambia</span></td><td><span class="chip c2">Enlace</span></td><td>Defensa</td><td>Evita la Tormenta de broadcast 5 turnos y quita los estados negativos</td><td>Corta los bucles de la red</td></tr>
+      <tr data-l="2"><td>ARP</td><td><span class="chip c2">Enlace</span></td><td>Estado</td><td>"Resuelve" al rival: baja su evasión</td><td>Traduce IP → MAC (entre capa 2 y 3)</td></tr>
+      <tr data-l="2"><td>VLAN (802.1Q)</td><td><span class="chip c2">Enlace</span></td><td>Defensa</td><td>Reduce a la mitad el daño recibido 1 turno</td><td>Segmenta la red: el tráfico de otra VLAN no te llega</td></tr>
+      <tr data-l="2"><td>Sniffer</td><td><span class="chip c2">Enlace</span></td><td>Info</td><td>Revela los movimientos del rival; si su último movimiento iba sin cifrar (HTTP, FTP), lo copias para el siguiente turno</td><td>Captura de tráfico (Wireshark); por qué cifrar</td></tr>
+      <tr data-l="3"><td>IPv4</td><td><span class="chip c3">Red</span></td><td>Ataque</td><td>Daño medio estándar</td><td>Direccionamiento y envío de paquetes</td></tr>
+      <tr data-l="3"><td>IPv6 <span class="tag t-pend">cambia</span></td><td><span class="chip c3">Red</span></td><td>Ataque</td><td>Daño medio; ignora la evasión del rival y su NAT</td><td>Direcciones de sobra: comunicación extremo a extremo sin NAT</td></tr>
+      <tr data-l="3"><td>ICMP (ping) <span class="tag t-pend">cambia</span></td><td><span class="chip c3">Red</span></td><td>Info</td><td>Revela el tipo y la vida exacta del rival. Falla contra NAT</td><td>Comprobar si un equipo responde</td></tr>
+      <tr data-l="3"><td>Tracert <span class="tag t-new">nuevo en combate</span></td><td><span class="chip c3">Red</span></td><td>Info</td><td>Revela la debilidad del rival (el "salto" donde falla)</td><td>Muestra los saltos y dónde se corta la conexión</td></tr>
+      <tr data-l="3"><td>NAT <span class="tag t-pend">cambia</span></td><td><span class="chip c3">Red</span></td><td>Defensa</td><td>ICMP y Escaneo de puertos fallan contra ti; el rival no ve tu tipo</td><td>Los equipos internos no se ven desde fuera</td></tr>
+      <tr data-l="3"><td>Firewall</td><td><span class="chip c3">Red</span></td><td>Defensa</td><td>3 turnos: bloquea los ataques de la capa que elijas</td><td>Filtra tráfico por reglas</td></tr>
+      <tr data-l="3"><td>ACL</td><td><span class="chip c3">Red</span></td><td>Defensa</td><td>Bloquea un movimiento concreto del rival que ya hayas visto</td><td>Reglas de permitir/denegar en un router</td></tr>
+      <tr data-l="3"><td>VPN</td><td><span class="chip c3">Red</span></td><td>Defensa</td><td>3 turnos: Cifrado y sube tu evasión</td><td>Túnel cifrado: protege tu información</td></tr>
+      <tr data-l="4"><td>TCP</td><td><span class="chip c4">Transporte</span></td><td>Ataque</td><td>2 turnos: "SYN → SYN-ACK" sin daño, luego "ACK + datos": daño alto, nunca falla</td><td>Conexión en tres pasos; entrega garantizada</td></tr>
+      <tr data-l="4"><td>UDP</td><td><span class="chip c4">Transporte</span></td><td>Ataque</td><td>Instantáneo, daño medio, precisión 70 %</td><td>Sin conexión ni confirmación: rápido pero sin garantías</td></tr>
+      <tr data-l="4"><td>Retransmisión <span class="tag t-pend">cambia</span></td><td><span class="chip c4">Transporte</span></td><td>Ataque</td><td>Repite tu ataque anterior si falló, sin fallo. No funciona si era UDP</td><td>TCP reenvía lo perdido; UDP no</td></tr>
+      <tr data-l="4"><td>Control de flujo</td><td><span class="chip c4">Transporte</span></td><td>Estado</td><td>Baja la velocidad del rival</td><td>El receptor frena al emisor (ventana)</td></tr>
+      <tr data-l="4"><td>Escaneo de puertos</td><td><span class="chip c4">Transporte</span></td><td>Info</td><td>Revela los movimientos de capa 4 y 7 del rival. Falla contra NAT</td><td>Puertos abiertos y servicios (nmap)</td></tr>
+      <tr data-l="7"><td>HTTP (80)</td><td><span class="chip c7">Aplicación</span></td><td>Ataque</td><td>Daño medio; el Sniffer puede copiarlo</td><td>Web sin cifrar</td></tr>
+      <tr data-l="7"><td>HTTPS (443)</td><td><span class="chip c7">Aplicación</span></td><td>Ataque</td><td>Daño algo menor que HTTP; no se puede revelar ni copiar</td><td>Web cifrada con TLS: cifrar tiene un pequeño coste</td></tr>
+      <tr data-l="7"><td>DNS (53) <span class="tag t-pend">cambia</span></td><td><span class="chip c7">Aplicación</span></td><td>Estado</td><td>Caché DNS: tus 2 siguientes movimientos van primero</td><td>Traduce nombres a IPs; la caché ahorra tiempo</td></tr>
+      <tr data-l="7"><td>SMTP (25)</td><td><span class="chip c7">Aplicación</span></td><td>Ataque</td><td>Daño alto que llega el turno siguiente</td><td>Envío de correo: no es instantáneo</td></tr>
+      <tr data-l="7"><td>IMAP (143) <span class="tag t-pend">cambia</span></td><td><span class="chip c7">Aplicación</span></td><td>Defensa</td><td>Recuperas la vida perdida el turno anterior</td><td>Los correos se quedan en el servidor y se sincronizan: no pierdes nada</td></tr>
+      <tr data-l="7"><td>FTP (20/21, protocolo)</td><td><span class="chip c7">Aplicación</span></td><td>Ataque</td><td>Daño alto en 2 turnos; el Sniffer puede copiarlo</td><td>Transferencia de archivos sin cifrar</td></tr>
+      <tr data-l="7"><td>Proxy</td><td><span class="chip c7">Aplicación</span></td><td>Defensa</td><td>El siguiente ataque recibido hace la mitad de daño</td><td>Intermediario entre cliente y servidor</td></tr>
     </tbody></table></div>
-  <p>En el MVP solo se usan los movimientos de la Región 1. Todo el catálogo lo revisa <code>network-validator</code> antes de implementarse.</p>
+  <p>Quitados: Coaxial, Bluetooth, Enrutamiento, POP3, SSH/Telnet (reservados para legendarios) y DHCP (solo captura). Siglas repetidas (FTP, STP): el nombre en el juego lo deja claro y la ficha explica la diferencia. Todo pasa por <code>network-validator</code> antes de implementarse.</p>
 </section>
 
 <section id="herramientas">
-  <h2>Herramientas</h2>
-  <p>Propuesta para la decisión 5 (opción mixta). Hay dos familias.</p>
-  <h3>Herramientas de seguridad → movimientos <span class="tag t-new">nuevo</span></h3>
-  <div class="tbl"><table>
-    <thead><tr><th>Herramienta</th><th>Capa</th><th>Efecto (propuesta)</th><th>Qué enseña</th></tr></thead>
-    <tbody>
-      <tr><td>Firewall</td><td><span class="chip c3">Red</span></td><td>Durante 3 turnos bloquea los ataques de una capa que eliges</td><td>Filtra tráfico por reglas</td></tr>
-      <tr><td>ACL</td><td><span class="chip c3">Red</span></td><td>Bloquea un movimiento concreto del rival que ya has visto</td><td>Reglas de permitir/denegar en routers</td></tr>
-      <tr><td>VPN</td><td><span class="chip c3">Red</span></td><td>Tus movimientos no se pueden revelar ni copiar durante 3 turnos</td><td>Túnel cifrado sobre una red pública</td></tr>
-      <tr><td>Sniffer</td><td><span class="chip c2">Enlace</span></td><td>Muestra los movimientos del rival; si usa algo sin cifrar (HTTP, FTP), lo copias un turno</td><td>Captura de tráfico (Wireshark); por qué cifrar</td></tr>
-      <tr><td>Escaneo de puertos</td><td><span class="chip c4">Transporte</span></td><td>Revela qué movimientos de capa 4 y 7 tiene el rival</td><td>Puertos abiertos y servicios (nmap)</td></tr>
-      <tr><td>Proxy</td><td><span class="chip c7">Aplicación</span></td><td>Redirige el siguiente ataque recibido: el daño se reduce a la mitad</td><td>Intermediario entre cliente y servidor</td></tr>
-    </tbody></table></div>
-  <h3 id="campo">Movimientos de campo <span class="tag t-new">nuevo</span></h3>
-  <p>Algunos movimientos se usan también fuera del combate. Se desbloquean con las insignias y una criatura del equipo tiene que conocerlos.</p>
+  <h2>Herramientas y campo</h2>
+  <p>Herramientas de seguridad (Firewall, ACL, VPN, Sniffer, Escaneo de puertos, Proxy): son movimientos de combate, en la tabla de arriba. Herramientas de diagnóstico: objetos de los puzzles.</p>
+  <h3 id="campo">Movimientos de campo</h3>
+  <p>Sirven en combate (tabla de arriba) y además fuera de él. Se desbloquean con las insignias; una criatura del equipo tiene que conocerlos.</p>
   <div class="tbl"><table>
     <thead><tr><th>Movimiento</th><th>Uso fuera de combate</th><th>Por qué tiene sentido</th></tr></thead>
     <tbody>
       <tr><td>Ping (ICMP)</td><td>Detecta criaturas y objetos ocultos cerca</td><td>Comprueba si un equipo responde</td></tr>
-      <tr><td>Tracert</td><td>Muestra en el mapa el camino hasta un lugar</td><td>Enseña los saltos hasta un destino</td></tr>
+      <tr><td>Tracert</td><td>Muestra en el mapa el camino hasta un lugar, con los routers por los que pasa</td><td>Enseña los saltos hasta un destino</td></tr>
       <tr><td>DNS</td><td>Viajar a una ciudad ya visitada escribiendo su nombre</td><td>Traduce nombres a direcciones</td></tr>
-      <tr><td>VPN</td><td>Cruzar zonas bloqueadas por un túnel</td><td>Túnel seguro a través de otra red</td></tr>
-      <tr class="del"><td>Fibra monomodo <span class="tag t-pend">¿quitar?</span></td><td>Cruzar grandes distancias (lagos, barrancos) tendiendo un cable</td><td>Es el medio para enlaces largos</td></tr>
-      <tr class="del"><td>Wi-Fi <span class="tag t-pend">¿quitar?</span></td><td>Acceder a zonas sin cable (islas, azoteas)</td><td>Conexión inalámbrica</td></tr>
+      <tr><td>VPN</td><td>Cruzar zonas bloqueadas por un túnel. <b>Disfraz</b>: entrar en lugares "solo para la red interna" porque te da una IP de esa red</td><td>Con VPN apareces como un equipo de la red remota</td></tr>
     </tbody></table></div>
-  <p>Ping y tracert pasarían de objetos de puzzle a movimientos de campo; en los puzzles se usarían igual.</p>
   <h3>Herramientas de diagnóstico → objetos de los puzzles</h3>
   <p>Se desbloquean en los gimnasios y se usan para encontrar averías: inspección de LEDs, tester de cables, <code>ping</code>, <code>ipconfig</code>, tabla ARP, <code>tracert</code>, <code>nslookup</code>.</p>
 </section>
