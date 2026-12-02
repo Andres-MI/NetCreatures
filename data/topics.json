@@ -1,0 +1,14 @@
+{"schema": 1,
+ "topics": [
+  {"id": "ip_range", "name_es": "Rango de direcciones IP"},
+  {"id": "network_broadcast", "name_es": "Dirección de red y broadcast"},
+  {"id": "gateway_conflict", "name_es": "Conflicto con la puerta de enlace"},
+  {"id": "ip_conflict", "name_es": "IP duplicada"},
+  {"id": "ip_format", "name_es": "Formato de direcciones IP"},
+  {"id": "class_choice", "name_es": "Elección de clase de red"},
+  {"id": "subnetting", "name_es": "Subredes"},
+  {"id": "gateway_config", "name_es": "Configuración de la puerta de enlace"},
+  {"id": "diagnosis_physical", "name_es": "Diagnóstico: capa física"},
+  {"id": "diagnosis_datalink", "name_es": "Diagnóstico: capa de enlace"},
+  {"id": "diagnosis_network", "name_es": "Diagnóstico: capa de red"},
+  {"id": "diagnosis_transport", "name_es": "Diagnóstico: capa de transporte"}]}

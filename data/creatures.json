@@ -1,0 +1,16 @@
+{"schema": 1,
+ "creatures": [
+  {"id":"cabli","name":"Cabli","types":["physical"],"region":1,"rare":false,
+   "base_stats":{"hp":45,"atk":50,"def":40,"spd":45},
+   "learnset":[{"level":1,"move":"utp"},{"level":5,"move":"wifi"}],
+   "wild_levels":[2,5],
+   "capture_requirement":{"kind":"class","min_class":"C"},
+   "sprite":{"front":"cabli_front","icon":"cabli_icon"},
+   "description":"Un cable enrollado que se mete por cualquier rendija."},
+  {"id":"routo","name":"Routo","types":["network"],"region":1,"rare":false,
+   "base_stats":{"hp":45,"atk":40,"def":50,"spd":35},
+   "learnset":[{"level":1,"move":"icmp"},{"level":1,"move":"utp"},{"level":8,"move":"tcp"}],
+   "wild_levels":[3,6],
+   "capture_requirement":{"kind":"class","min_class":"C"},
+   "sprite":{"front":"routo_front","icon":"routo_icon"},
+   "description":"Reparte paquetes con mucha paciencia."}]}

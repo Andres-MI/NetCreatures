@@ -1,0 +1,4 @@
+{"schema": 1,
+ "badges": [
+  {"id": "physical_badge", "name_es": "Insignia Física", "gym": "physical"},
+  {"id": "datalink_badge", "name_es": "Insignia Enlace", "gym": "datalink"}]}

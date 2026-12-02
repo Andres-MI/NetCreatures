@@ -1,0 +1,13 @@
+{"schema": 1,
+ "types": [
+  {"id": "physical", "layer": 1, "name_es": "Física"},
+  {"id": "datalink", "layer": 2, "name_es": "Enlace"},
+  {"id": "network", "layer": 3, "name_es": "Red"},
+  {"id": "transport", "layer": 4, "name_es": "Transporte"},
+  {"id": "application", "layer": 7, "name_es": "Aplicación"}],
+ "effectiveness": {
+  "physical":    {"physical":1,"datalink":2,"network":1,"transport":0.5,"application":1},
+  "datalink":    {"physical":0.5,"datalink":1,"network":2,"transport":1,"application":1},
+  "network":     {"physical":1,"datalink":0.5,"network":1,"transport":2,"application":1},
+  "transport":   {"physical":2,"datalink":1,"network":0.5,"transport":1,"application":1},
+  "application": {"physical":1,"datalink":1,"network":1,"transport":1,"application":1}}}
