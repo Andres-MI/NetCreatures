@@ -29,3 +29,19 @@ Formato: tiles de 48×48 en formato RPG Maker MV/MZ (autotiles A2, A5, B y chars
 ## En uso
 
 _(vacío)_
+
+## Audio (candidatos CC0, pendiente de elegir)
+
+| Pack | Autor | Uso |
+|---|---|---|
+| [15 Melodic RPG Chiptunes](https://opengameart.org/content/15-melodic-rpg-chiptunes) | Aureolus_Omicron | Música: título, pueblo, mazmorra, combate (OGG + MIDI, en bucle) |
+| [CC0 Retro Music](https://opengameart.org/content/cc0-retro-music) | varios | Música alternativa |
+| [512 Sound Effects (8-bit style)](https://opengameart.org/content/512-sound-effects-8-bit-style) | SubspaceAudio | Efectos de sonido |
+| [CC0 Chiptune FX](https://opengameart.org/content/cc0-chiptune-fx) | draht | Efectos alternativos |
+| Interface Sounds / RPG Audio | Kenney | Sonidos de interfaz (comprobar licencia en kenney.nl) |
+
+Descartado: Bite Sized RPG Tunes (licencia ambigua).
+
+## Arte propio
+
+Generado por código en `assets/art/` (licencia del proyecto): criaturas, jugador y 4-5 NPC (estilo RPG clásico de criaturas, paleta del pack), tejados simples recoloreados (si el pack no trae), hierba alta, equipos de red, iconos e interfaz.
