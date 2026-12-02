@@ -1,6 +1,8 @@
 # Diseño — NetCreatures
 
-Público: alumnos de 1º de SMR (Redes Locales). Contenido de redes sujeto a revisión de `network-validator`.
+Fuente de verdad: `docs/wiki.html`. Este documento es su versión para desarrollo.
+
+Público: alumnos de 1º de SMR (Redes Locales). Contenido de redes sujeto a revisión de `network-validator`. Lo que es solo una regla de juego nunca se presenta como un hecho técnico. Todo el contenido vive en `data/` (JSON).
 
 ## 1. Tipos = capas OSI
 
@@ -8,7 +10,7 @@ Público: alumnos de 1º de SMR (Redes Locales). Contenido de redes sujeto a rev
 |---|---|---|
 | Física | 1 | Medios y señal: cobre, fibra, radio |
 | Enlace | 2 | Tramas, MAC, switches, VLAN |
-| Red | 3 | IP, enrutamiento, ICMP |
+| Red | 3 | IP, ICMP, NAT, filtrado |
 | Transporte | 4 | TCP, UDP, puertos |
 | Aplicación | 7 | Neutral: ×1 en ataque y defensa |
 | *Sesión (5) y Presentación (6)* | 5, 6 | No son tipos: criaturas legendarias (post-MVP) |
@@ -19,115 +21,178 @@ Público: alumnos de 1º de SMR (Redes Locales). Contenido de redes sujeto a rev
 Física (1) → Enlace (2) → Red (3) → Transporte (4) → Física (1)
 ```
 
-- Atacar a la capa inmediatamente superior (1→2, 2→3, 3→4) y 4→1: **×2**.
-- Sentido inverso (2→1, 3→2, 4→3, 1→4): **×0,5**.
-- Resto: ×1. Aplicación siempre ×1. STAB ×1,5. Sin inmunidades (×0).
-- Justificación de 1→2→3: "cada capa depende de la de abajo". **4→1 es solo una regla de equilibrio** (para que Física tenga debilidad); en el juego no se presenta como un hecho técnico.
+| Ataca ↓ / Defiende → | Física | Enlace | Red | Transp. | Aplic. |
+|---|---|---|---|---|---|
+| Física | ×1 | ×2 | ×1 | ×0,5 | ×1 |
+| Enlace | ×0,5 | ×1 | ×2 | ×1 | ×1 |
+| Red | ×1 | ×0,5 | ×1 | ×2 | ×1 |
+| Transp. | ×2 | ×1 | ×0,5 | ×1 | ×1 |
+| Aplic. | ×1 | ×1 | ×1 | ×1 | ×1 |
+
+- Cada capa es muy eficaz contra la de encima, porque la de arriba depende de ella. **Transporte → Física es solo una regla de equilibrio** (para que Física tenga debilidad); no se presenta como hecho técnico.
+- Sin inmunidades (×0). Bonus por usar un movimiento del mismo tipo que la criatura (STAB): ×1,5.
+- Daño (ajustable en `data/`): `floor(((2·Nivel/5 + 2) · Potencia · Ataque/Defensa) / 50 + 2) · efectividad · STAB`.
 - La tabla vive en `data/type_chart.json`.
 
 ## 3. Movimientos = protocolos / tecnologías reales
 
-La ficha muestra capa, puerto (si aplica) y función real. Si una mecánica es una metáfora, la ficha lo explica (p. ej. UDP no "falla un 30 %": no confirma la entrega).
+Cada movimiento es un protocolo, tecnología o herramienta real y se comporta como tal. La ficha muestra capa, puerto (si aplica) y función real; si una mecánica es una metáfora, la ficha lo explica. Todos sirven en combate; algunos también fuera (§5).
 
-**Variedad:** cada especie tiene su propia lista de movimientos (`learnset` en `creatures.json`), con movimientos propios por especie, para que los combates no sean siempre iguales. Los efectos se implementan como **efectos genéricos reutilizables** (daño, cargar 2 turnos, revelar, bajar/subir estadística, escudo, daño retardado…), así que un movimiento nuevo solo es una entrada en `moves.json`.
+**Variedad:** cada especie tiene su propia lista (`learnset` en `creatures.json`), con algunos movimientos exclusivos. Los efectos son **genéricos y reutilizables** (daño, cargar 2 turnos, revelar, estadística, escudo, daño retardado, estados…), así que un movimiento nuevo es solo una entrada en `moves.json`. Hasta 4 movimientos por criatura; se aprenden más al subir de nivel. En el MVP solo aparecen los de la Región 1.
 
-**Siglas repetidas:** algunas siglas significan cosas distintas según la capa (FTP cable / FTP protocolo, STP cable / Spanning Tree). Se aprovecha para enseñarlo: los nombres en el juego lo dejan claro y la ficha explica la diferencia.
+**Siglas repetidas** (FTP cable / FTP protocolo, STP cable / Spanning Tree): el nombre en el juego lo deja claro y la ficha explica la diferencia.
 
-Catálogo semilla (efectos orientativos; todo pendiente de `network-validator` y de balance en `data/`):
+**Interacciones reales entre movimientos:** el apantallado y la fibra ignoran las interferencias del Wi-Fi; el Sniffer copia lo que va sin cifrar (HTTP, FTP) pero no lo cifrado (HTTPS, VPN); Retransmisión no funciona tras UDP; NAT solo deja pasar respuestas; IPv6 no necesita NAT.
 
-| Capa | Movimiento | Efecto (propuesta) |
-|---|---|---|
-| 1 | UTP | Daño medio, barato; sensible a interferencias |
-| 1 | FTP (cable apantallado) | Daño medio; inmune a "interferencias" del rival |
-| 1 | STP (cable apantallado) | Como FTP, más daño y más lento |
-| 1 | Fibra multimodo | Daño alto, alcance corto |
-| 1 | Fibra monomodo | Daño muy alto, prioridad alta, pocos usos |
-| 1 | Coaxial | Daño bajo, alta precisión |
-| 1 | Wi-Fi | Daño medio, puede fallar (interferencias) |
-| 1 | Bluetooth | Daño bajo, siempre acierta (corto alcance) |
-| 2 | Ethernet | Daño medio estándar (envía tramas) |
-| 2 | ARP * | Sin daño: "resuelve" al rival, baja su evasión |
-| 2 | VLAN (802.1Q) | Aísla: reduce el daño recibido 1 turno |
-| 2 | Spanning Tree | Corta bucles: anula efectos repetidos del rival |
-| 3 | IPv4 | Daño medio estándar |
-| 3 | IPv6 | Daño algo mayor (más espacio de direcciones), menos usos |
-| 3 | ICMP (ping) | Sin daño: revela tipo y estadísticas del rival |
-| 3 | NAT | Oculta: sube la evasión propia |
-| 3 | Enrutamiento | Redirige: el siguiente ataque elige el mejor camino (×1,2) |
-| 4 | TCP | 2 turnos: turno 1 "SYN → SYN-ACK" (sin daño); turno 2 "ACK + datos": nunca falla |
-| 4 | UDP | Instantáneo, daño medio, precisión 70 % |
-| 4 | Retransmisión | Si el ataque anterior falló, lo repite garantizado |
-| 4 | Control de flujo | Baja la velocidad del rival |
-| 7 | DNS (53) | Sin daño: revela la debilidad del rival |
-| 7 | DHCP (67/68) | Sin daño: reasigna, cura una parte de la vida |
-| 7 | HTTP (80) | Daño medio |
-| 7 | HTTPS (443) | Daño medio; no puede ser revelado ni copiado (cifrado) |
-| 7 | SMTP (25) | Daño retardado: llega el turno siguiente (envío del correo) |
-| 7 | POP3 (110) / IMAP (143) | Recupera: cura según el daño recibido el turno anterior |
-| 7 | FTP (20/21, protocolo) | Daño alto, 2 turnos (transferencia) |
-| 7 | SSH (22) / Telnet (23) | Telnet: daño alto pero el rival "lee" tu siguiente movimiento; SSH: igual sin esa pega |
+### 3.1 Estados
 
-\* ARP trabaja entre capa 2 y 3 (traduce IP → MAC); la ficha lo indica.
+- **Interferencia**: baja la precisión. Afecta a cables sin apantallar y al Wi-Fi.
+- **Cifrado**: tus movimientos no se pueden revelar ni copiar.
+- **Revelado**: el rival ve tu información (tipo, vida, movimientos o debilidad).
 
-Hasta 4 movimientos por criatura; se aprenden más al subir de nivel. Solo los movimientos de la región actual aparecen en el MVP (Región 1).
-Daño (ajustable en `data/`): `dmg = floor(((2*L/5 + 2) * power * atk/def) / 50 + 2) * efectividad * stab`.
+Roles: **Ataque** (hace daño), **Estado** (cambia estadísticas o estados), **Defensa** (protege), **Info** (revela datos del rival).
+
+### 3.2 Catálogo
+
+| Movimiento | Capa | Rol | Efecto en combate | Qué enseña |
+|---|---|---|---|---|
+| UTP | 1 | Ataque | Daño medio, muchos usos. Afectado por Interferencia | El cable más común; sin apantallar |
+| FTP (cable) | 1 | Ataque | Daño medio-bajo; limpia tu Interferencia y te protege de ella 3 turnos | Apantallado general con lámina: protege de interferencias |
+| STP (cable) | 1 | Ataque + Defensa | Daño medio y sube tu defensa; pocos usos | Cada par apantallado: más protección, más caro y grueso |
+| Fibra multimodo | 1 | Ataque | Daño alto; ignora Interferencia | Luz, no electricidad: inmune a interferencias; distancias cortas |
+| Fibra monomodo | 1 | Ataque | Daño muy alto, prioridad alta, muy pocos usos | Láser, largas distancias, la más cara |
+| Wi-Fi | 1 | Ataque + Estado | Daño medio, precisión 80 %; aplica Interferencia al rival | Medio compartido por radio; interferencias |
+| Ethernet | 2 | Ataque | Daño medio estándar | Envía tramas a una MAC concreta |
+| Spanning Tree | 2 | Defensa | Quita tus estados negativos y te protege de nuevos 3 turnos | Corta los bucles antes de que tumben la red: prevenir mejor que curar |
+| ARP | 2 | Estado | "Resuelve" al rival: baja su evasión | Traduce IP → MAC (entre capa 2 y 3) |
+| VLAN (802.1Q) | 2 | Defensa | Reduce a la mitad el daño recibido 1 turno | Segmenta la red: el tráfico de otra VLAN no te llega |
+| Sniffer | 2 | Info | Revela los movimientos del rival; si su último movimiento iba sin cifrar (HTTP, FTP), lo copias para el siguiente turno | Captura de tráfico (Wireshark); por qué cifrar |
+| IPv4 | 3 | Ataque | Daño medio estándar | Direccionamiento y envío de paquetes |
+| IPv6 | 3 | Ataque | Daño medio; ignora la evasión del rival y su NAT | Direcciones de sobra: extremo a extremo sin NAT |
+| ICMP (ping) | 3 | Info | Revela el tipo y la vida exacta del rival. Falla contra NAT | Comprobar si un equipo responde |
+| Tracert | 3 | Info | Revela la debilidad del rival (el "salto" donde falla) | Muestra los saltos y dónde se corta la conexión |
+| NAT | 3 | Defensa | 3 turnos: los ataques del rival solo te alcanzan si tú le atacaste el turno anterior (si usas un movimiento de estado o defensa, fallan). ICMP y Escaneo fallan contra ti | NAT solo deja entrar las respuestas a conexiones que tú iniciaste; desde fuera no se ve la red interna |
+| Firewall | 3 | Defensa | 3 turnos: bloquea los ataques de la capa que elijas | Filtra tráfico por reglas |
+| ACL | 3 | Defensa | Bloquea un movimiento concreto del rival que ya hayas visto | Reglas de permitir/denegar en un router |
+| VPN | 3 | Defensa | 3 turnos: Cifrado y sube tu evasión | Túnel cifrado: protege tu información |
+| TCP | 4 | Ataque | 2 turnos: "SYN → SYN-ACK" sin daño, luego "ACK + datos": daño alto, nunca falla | Conexión en tres pasos; entrega garantizada |
+| UDP | 4 | Ataque | Instantáneo, daño medio, precisión 70 % | Sin conexión ni confirmación: rápido pero sin garantías |
+| Retransmisión | 4 | Ataque | Repite tu ataque anterior si falló, sin fallo. No funciona si era UDP | TCP reenvía lo perdido; UDP no |
+| Control de flujo | 4 | Estado | Baja la velocidad del rival | El receptor frena al emisor (ventana) |
+| Escaneo de puertos | 4 | Info | Revela los movimientos de capa 4 y 7 del rival. Falla contra NAT | Puertos abiertos y servicios (nmap) |
+| HTTP (80) | 7 | Ataque | Daño medio; el Sniffer puede copiarlo | Web sin cifrar |
+| HTTPS (443) | 7 | Ataque | Daño algo menor que HTTP; no se puede revelar ni copiar | Web cifrada con TLS: cifrar tiene un pequeño coste |
+| DNS (53) | 7 | Estado | Caché DNS: tus 2 siguientes movimientos van primero | Traduce nombres a IPs; la caché ahorra tiempo |
+| SMTP (25) | 7 | Ataque | Daño alto que llega el turno siguiente | Envío de correo: no es instantáneo |
+| IMAP (143) | 7 | Defensa | Recuperas la vida perdida el turno anterior | Los correos se quedan en el servidor y se sincronizan: no pierdes nada |
+| FTP (20/21, protocolo) | 7 | Ataque | Daño alto en 2 turnos; el Sniffer puede copiarlo | Transferencia de archivos sin cifrar |
+| Proxy | 7 | Defensa | El siguiente ataque recibido hace la mitad de daño | Intermediario entre cliente y servidor |
+
+Los valores numéricos son orientativos y se ajustan en `data/moves.json`.
+
+**Movimientos quitados:** Coaxial, Bluetooth, Enrutamiento, POP3, SSH/Telnet (reservados para legendarios), DHCP (solo captura) y Broadcast (pasa a ser una avería del Gimnasio 2).
 
 ## 4. Captura = conectar a tu red
 
-Cada criatura salvaje es un dispositivo sin red. Para capturarla se le asigna una **IP de host utilizable** en una de las **redes de captura** del jugador (el equivalente a las "bolas").
+Cada criatura salvaje es un dispositivo sin red. Para capturarla se le asigna una **IP de host utilizable** en una de tus **redes de captura** (el equivalente a las bolas), definidas en `data/capture_networks.json`.
 
-### 4.1 Redes de captura (las "bolas")
+### 4.1 Redes por clase
 
-Cada "bola" es una red: dirección + máscara. Definidas en `data/capture_networks.json`.
+Una criatura se captura con una red de su clase **o superior** (C < B < A). Al principio todas son de clase C.
 
-**Redes por clase (Regiones 1-3).** Una criatura se captura con una red de su clase **o superior** (C < B < A). Al principio todas las criaturas son de clase C.
-
-| Red | Ejemplo | Máscara | Hosts | Lo que enseña | Se obtiene en |
+| Red | Ejemplo | Máscara | Hosts | Lo que enseña | Región |
 |---|---|---|---|---|---|
-| **Clase C** | 192.168.1.0 | 255.255.255.0 (/24) | 254 | Solo cambia el último octeto | Región 1 |
-| **Clase B** | 172.16.0.0 | 255.255.0.0 (/16) | 65 534 | Dos octetos de host: `172.16.0.255` y `172.16.1.0` **sí** son válidas | Región 2 |
-| **Clase A** | 10.0.0.0 | 255.0.0.0 (/8) | 16 777 214 | Tres octetos de host | Región 3 |
+| Clase C | 192.168.1.0 | 255.255.255.0 (/24) | 254 | Solo cambia el último octeto | 1 |
+| Clase B | 172.16.0.0 | 255.255.0.0 (/16) | 65 534 | `172.16.0.255` y `172.16.1.0` **sí** son válidas | 2 |
+| Clase A | 10.0.0.0 | 255.0.0.0 (/8) | 16 777 214 | Tres octetos de host | 3 |
 
-Rangos privados reales (RFC 1918): `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`. En el juego se explica que las clases son un sistema antiguo, todavía útil para aprender, y que hoy se usa CIDR.
+Rangos privados reales (RFC 1918): `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`. El juego explica que las clases son un sistema antiguo y que hoy se usa CIDR.
 
-**Redes de subred específicas (desde la Región 3).** Como las bolas especiales de otros juegos del género: algunas criaturas **solo** se conectan a una subred concreta (p. ej. `192.168.10.64/26`, "la red del laboratorio"). El jugador tiene que calcular el rango de esa subred para elegir una IP válida. Más adelante él mismo crea subredes a partir de una red mayor. Cada criatura indica su requisito en `creatures.json` (`capture_requirement`: clase mínima o subred concreta).
+### 4.2 Redes de subred específicas (desde la Región 3)
 
-**Redes especiales (late game).** Para no enseñar nada falso, no se usan `127.0.0.1` ni APIPA como bola "infalible" (ver §4.3). La "bola maestra" es la **Reserva DHCP**: el servidor asigna siempre una IP libre y válida, así que la captura nunca falla (de acuerdo con la Región 4, donde se aprende DHCP).
+Algunas criaturas solo se conectan a una subred concreta (p. ej. `192.168.10.64/26`, "la red del laboratorio"). El alumno calcula su rango (`.65`–`.126`) para elegir una IP válida. Más adelante crea él mismo sus subredes. Cada criatura indica su requisito en `creatures.json` (`capture_requirement`: clase mínima o subred concreta).
 
-### 4.2 Validación (lógica pura en `src/network/`)
+### 4.3 Bola APIPA
 
-- La IP tiene que estar dentro de la red elegida → si no, "no se conecta" (feedback jugable).
-- No puede ser la dirección de **red** ni la de **broadcast** (no son direcciones de host).
-- La **puerta de enlace** (por convención la primera IP usable, configurable por red) sí es una dirección de host, pero ya está ocupada → como cualquier IP ya usada provoca un **conflicto de IP**: la criatura queda **bloqueada** hasta que se le reasigna una IP libre a ella o al dispositivo en conflicto.
-- Los formatos inválidos (octeto > 255, menos de 4 octetos…) no conectan.
+- No se escribe IP: la criatura se pone una `169.254.x.x`, como un equipo sin servidor DHCP.
+- Captura cualquier criatura **no rara**, sin requisito de clase ni de subred, con **porcentaje de fallo alto** (en los datos; propuesta inicial ~50 %).
+- La criatura queda **inutilizable** (no combate) hasta que en la base se le asigna una IP correcta. Si el alumno se equivoca, se aplican las reglas de validación normales.
+- La ficha explica que el fallo es una regla de juego; lo real es que APIPA solo sirve para el enlace local.
 
-### 4.3 Loopback y APIPA (objetos, no bolas)
+### 4.4 Bola maestra: Reserva DHCP
 
-- **Loopback (`127.0.0.1`)**: es la propia máquina, no sirve para conectarse a otra red. Objeto de combate: "autodiagnóstico", cura a tu criatura (como `ping 127.0.0.1` comprueba tu propia pila TCP/IP).
-- **APIPA (`169.254.x.x`)**: aparece cuando falla el DHCP. Se usa como **estado**: si una captura con DHCP falla (p. ej. servidor caído en un puzzle), la criatura se queda con APIPA, solo ve su enlace local y no se puede usar hasta arreglarlo.
+Al lanzarla, el juego explica que el servidor DHCP ha hecho una reserva para ese dispositivo y la criatura queda capturada automáticamente. **Nunca falla.** Es rara. Necesita el Router como servidor DHCP (Región 4, §4.6).
 
-## 5. Regiones y gimnasios (alineados por capa)
+### 4.5 Validación (lógica pura en `src/network/`)
 
-La captura en cada región añade un concepto de la capa de su gimnasio.
+- Fuera de la red elegida → no se conecta.
+- Dirección de red o de broadcast → no se conecta (no son direcciones de host).
+- IP ya en uso → **conflicto de IP**: la criatura queda bloqueada hasta reasignar una IP libre.
+- IP `.1` (puerta de enlace, ocupada por el Router) → conflicto, con efecto en toda la red (§4.6).
+- Formato inválido (octeto mayor que 255, faltan octetos) → no se conecta.
 
-| Región | Gimnasio | Nuevo en la captura | Puzzle de diagnóstico |
+### 4.6 Router y Servidor de la base
+
+La puerta de enlace es fija en la `.1` y la ocupa el **Router**, un dispositivo especial de la base que se ve como uno más.
+
+- Cada red de captura necesita su Router. Al conseguir una red nueva (clase B, A…) hace falta también su Router.
+- **Sin Router, la red no tiene salida**: sus criaturas no pueden salir de la base ni ir en el equipo.
+- El Router activa el **Servidor de la base** (almacén de criaturas), al que desde fuera solo se llega a través del Router. Sin Router no hay almacenamiento ni transferencia equipo ↔ almacén; si el equipo está lleno, no se puede capturar más.
+- Asignar la `.1` a una criatura choca con el Router: **toda esa red pierde la salida** hasta arreglarlo.
+- Mejoras del Router: Región 3, enruta entre tus redes (mover criaturas de una red a otra); Región 4, hace de servidor DHCP (necesario para la Reserva DHCP) y de firewall.
+- El juego explica que la `.1` es una convención, no una obligación.
+- En la Región 3: configurar la puerta de enlace de cada criatura en Región 3 (si está mal, funciona en su subred pero no sale de ella); avería del Gimnasio 3 (ping al vecino sí, a otra red no); Tracert de campo muestra los routers del camino.
+
+## 5. Herramientas y movimientos de campo
+
+- **Herramientas de seguridad** (Firewall, ACL, VPN, Sniffer, Escaneo de puertos, Proxy): movimientos de combate (§3.2).
+- **Herramientas de diagnóstico**: objetos de los puzzles, se desbloquean en los gimnasios: inspección de LEDs, tester de cables, `ping`, `ipconfig`, tabla ARP, `tracert`, `nslookup`.
+
+### Movimientos de campo
+
+Se usan en combate y fuera de él. Se desbloquean con insignias y una criatura del equipo debe conocerlos.
+
+| Movimiento | Uso fuera de combate | Por qué tiene sentido |
+|---|---|---|
+| Ping (ICMP) | Detecta criaturas y objetos ocultos cerca | Comprueba si un equipo responde |
+| Tracert | Muestra en el mapa el camino hasta un lugar, con los routers por los que pasa | Enseña los saltos hasta un destino |
+| DNS | Viajar a una ciudad ya visitada escribiendo su nombre | Traduce nombres a direcciones |
+| VPN | Cruzar zonas bloqueadas por un túnel. **Disfraz**: entrar en lugares "solo para la red interna" porque da una IP de esa red | Apareces como un equipo de la red remota |
+
+### Modo entrenamiento (localhost)
+
+Combates de práctica contra tu propio equipo, sin consecuencias, como probar un servidor en tu propia máquina (`127.0.0.1`).
+
+### Estadísticas del alumno
+
+El juego cuenta aciertos y errores por tema (IPs, subredes, diagnóstico…). El alumno las ve en un menú y viajan dentro de la partida exportada, así que el profesor puede pedir el archivo. Sin servidor.
+
+## 6. Regiones y gimnasios (alineados por capa)
+
+En cada región la captura añade un concepto de la capa de su gimnasio.
+
+| Región | Gimnasio | Novedad en la captura | Averías del puzzle |
 |---|---|---|---|
-| 1 | Física (1) | Red Clase C; el jugador elige solo la IP del host | Cable desconectado, cable dañado/puerto equivocado, switch apagado (LEDs, tester de cables, `ping`) |
-| 2 | Enlace (2) | Red Clase B; la criatura debe estar en la **VLAN** correcta del switch de la base | MAC, tabla del switch, VLAN mal asignada (tabla ARP, `show mac`) |
-| 3 | Red (3) | Red Clase A; **redes de subred específicas**; el jugador configura **máscara** (/25, /26…) y **puerta de enlace** | IP/máscara/gateway erróneos, rutas (`ipconfig`, `tracert`) |
-| 4 | Transporte (4) y Aplicación (7) | **DHCP** (captura automática, Reserva DHCP) frente a IP estática; APIPA si el DHCP falla; puertos | Firewall/ACL, puertos cerrados, DNS y DHCP caídos (`nslookup`) |
+| 1 | Física (1) | Red clase C; solo se elige la IP del host | Cable desconectado, cable dañado o puerto equivocado, switch apagado |
+| 2 | Enlace (2) | Red clase B; la criatura debe estar en la VLAN correcta | MAC, tabla del switch, VLAN mal asignada, **bucle entre switches** (tormenta de broadcast: la red se satura y todos los LEDs parpadean) |
+| 3 | Red (3) | Red clase A; subredes específicas; máscara y puerta de enlace; mejora del Router (enrutado) | IP, máscara o puerta de enlace erróneas, rutas |
+| 4 | Transporte (4) y Aplicación (7) | DHCP frente a IP estática; Router como DHCP y firewall; puertos | Firewall/ACL, puertos cerrados, DNS y DHCP caídos |
 
-Cada gimnasio: **(1)** puzzle de diagnóstico de abajo hacia arriba (cable → enlace → IP → puertos → servicios), con herramientas que se desbloquean como objetos; **(2)** combate contra el líder, solo cuando la red funciona.
+Cada gimnasio tiene dos fases: **(1)** puzzle de diagnóstico de abajo hacia arriba (cable → enlace → IP → puertos → servicios), con herramientas que se desbloquean como objetos; **(2)** combate contra el líder, solo cuando la red funciona. Los LEDs y estados llevan forma o icono además de color.
 
-## 6. Guardado
+## 7. Guardado
 
 - Automático en `user://` (IndexedDB en el navegador).
-- **Exportar partida**: descarga un archivo `.json` y además muestra un **código de texto** (JSON comprimido en base64) para copiar. Útil en ordenadores compartidos del aula.
-- **Importar partida**: subir el archivo o pegar el código. Se valida la versión y la estructura antes de cargar; si es inválido, no se toca la partida actual.
-- El guardado lleva `save_version` para migrar entre versiones del juego.
+- **Exportar partida**: descarga un `.json` y muestra un **código de texto** para copiar (útil en ordenadores compartidos del aula).
+- **Importar partida**: subir el archivo o pegar el código. Se valida versión y estructura; si es inválido, la partida actual no se toca.
+- El guardado lleva `save_version` para migrar entre versiones. Incluye las estadísticas del alumno (§5).
 
-## 7. Arte y accesibilidad
+## 8. Arte y audio
 
-- **Tileset**: pendiente de elegir. Requisitos: exteriores **e interiores** (base, gimnasios, casas), estilo RPG visto desde arriba y licencia que permita publicar el juego.
-- **Criaturas y objetos tecnológicos** (cables, switches, PCs, tester): **originales, dibujados por código** (cuadrícula de texto → PNG con `tools/sprites/`). Se adaptan al tileset elegido: tamaño proporcional al tile, paleta extraída del pack, 3 tonos por color, contorno oscuro que no es negro puro y sombra en el suelo. Preferentemente tecnológicas, sin ser obligatorio.
-- Los LEDs y estados no dependen solo del color: llevan también forma o icono (accesible para daltónicos).
+- **Tileset**: packs de CreativaStudio (48×48, formato RPG Maker); detalles y licencia en `docs/credits.md`. Los packs prohíben modificar los tiles para uso comercial, así que se usan **sin modificar** (solo conversión de formato).
+- **Tejados**: los del pack si los hay; si no, tejados simples dibujados por nosotros y recoloreados por casa.
+- **Personajes**: jugador y 4-5 NPC dibujados por nosotros, estilo clásico de RPG de monstruos, acorde a la paleta del pack.
+- **Dibujado por nosotros**: criaturas (preferentemente tecnológicas, sin ser obligatorio), equipos de red, iconos de objetos, hierba alta y UI. Se adaptan a la escala y paleta del pack.
+- **Fuente**: pixel font con licencia OFL de Google Fonts.
+- **Audio**: CC0 (elección pendiente).
+- Los LEDs y estados no dependen solo del color: llevan forma o icono (accesible para daltónicos).
