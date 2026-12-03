@@ -50,7 +50,7 @@ Reglas extra: la fila `application` y la columna `application` valen todo `1` (n
 | `stat_formula` | obj | R. Cómo pasar stat base a stat de nivel (propuesta, ver Dudas): `hp = floor(2·base·N/base_div)+N+hp_level_add`; resto `floor(2·base·N/base_div)+other_add`. |
 | `combat.max_moves` | int | R. 1–8 (design: 4). `team_max` int ≥ 1. |
 | `capture.apipa_failure_rate` | number | R. 0–1 (propuesta 0.5). Es la **única** fuente: `capture_networks.json` lo referencia (§5). |
-| `state_defaults.*` | | O. Valores por defecto de estados (duración de escudos, penalización de Interferencia). Un movimiento puede sobrescribir con sus params. |
+| `state_defaults.*` | | O. Valores por defecto de estados (duración de escudos) y de condiciones de entorno: `interference_accuracy_mult` (×0,75) multiplica la precisión de los movimientos `affected_by: ["interference"]` mientras el entorno tiene `interference`. Un movimiento puede sobrescribir con sus params los de estados. |
 
 ## 3. `data/moves.json`
 
@@ -67,7 +67,7 @@ Raíz: `{"schema": 1, "moves": [ ... ]}`.
 | `uses` | int | R | 1–40 (PP). |
 | `priority` | int | O (0) | -3…+3. |
 | `port` | int o array | O | 1–65535. Si el protocolo no usa puerto, se omite. |
-| `affected_by` | array enum | O | Estados que degradan este movimiento (`["interference"]` en UTP y Wi-Fi). Ausente en fibra y cables apantallados: así "ignoran" la Interferencia. |
+| `affected_by` | array enum | O | Condiciones de entorno que degradan este movimiento (`["interference"]` en UTP y Wi-Fi). Ausente en FTP, STP y fibra: así son inmunes a la Interferencia del lugar. |
 | `encrypted` | bool | O (false) | `true`: no se puede revelar ni copiar (HTTPS). |
 | `sniffable` | bool | O (false) | `true`: el Sniffer puede copiarlo si fue el último movimiento del rival (HTTP, FTP protocolo). Si `encrypted`, debe ser `false`. |
 | `real_function` | string | R | Función real en español (para la ficha). No vacío. |
@@ -87,9 +87,9 @@ Cada efecto: `{"kind": "<kind>", "params": { ... }, "target": "self"|"foe"}` (`t
 | `delayed_damage` | `{delay_turns: int≥1}` | foe | SMTP (1). Daño en N turnos, no modificable por el movimiento siguiente. |
 | `reveal` | `{what: "type"\|"hp"\|"moves"\|"weakness"\|"moves_of_layers", layers?: [int]}` | foe | `layers` solo con `moves_of_layers` (Escaneo: `[4,7]`). Los movimientos `encrypted` o con estado Cifrado no se revelan. |
 | `stat_stage` | `{stat: "atk"\|"def"\|"spd"\|"evasion"\|"accuracy", stages: int ≠0 en -6…6}` | self/foe | ARP, STP, Control de flujo, VPN. |
-| `apply_state` | `{state: "interference"\|"encrypted"\|"dns_cache"\|"firewall", turns: int≥1}` | self/foe | Wi-Fi, VPN, DNS. |
-| `clear_states` | `{which: "negative"\|["state ids"]}` | self | FTP cable (`["interference"]`), Spanning Tree (`"negative"`). |
-| `immune_to_state` | `{state: id\|"negative", turns}` | self | FTP cable, Spanning Tree. |
+| `apply_state` | `{state: "encrypted"\|"dns_cache"\|"firewall", turns: int≥1}` | self/foe | VPN, DNS. La Interferencia **no** es un estado aplicable: es una condición de entorno (§3.3). |
+| `clear_states` | `{which: "negative"\|["state ids"]}` | self | Spanning Tree (`"negative"`). |
+| `immune_to_state` | `{state: id\|"negative", turns}` | self | Spanning Tree. |
 | `block_layer` | `{turns, layer: "choose"\|<capa 1-7>}` | self | Firewall: `choose` = el alumno elige la capa al usarlo; bloquea ataques de esa capa. |
 | `block_move` | `{pick: "seen_by_player"}` | foe | ACL: solo entre los movimientos ya revelados al jugador. |
 | `reduce_damage` | `{multiplier: 0<x<1, turns?: int, hits?: int}` | self | VLAN (`0.5`, `turns:1`), Proxy (`0.5`, `hits:1`). Al menos uno de `turns`/`hits`. |
@@ -115,10 +115,10 @@ Un kind nuevo requiere código; un movimiento nuevo con kinds existentes es solo
 
 {"id":"wifi","name":"Wi-Fi","type":"physical","role":"attack","power":45,"accuracy":80,"uses":15,
  "affected_by":["interference"],
- "real_function":"Medio compartido por radio: otras redes y aparatos interfieren.",
+ "real_function":"Medio compartido por radio: otras redes y aparatos (microondas, canales solapados) interfieren.",
  "teaches":"El aire es un medio compartido.",
- "effects":[{"kind":"damage","params":{}},
-            {"kind":"apply_state","target":"foe","params":{"state":"interference","turns":3},"chance":100}]}
+ "is_metaphor":"La precisión del 80 % es una regla de juego.",
+ "effects":[{"kind":"damage","params":{}}]}
 
 {"id":"tcp","name":"TCP","type":"transport","role":"attack","power":90,"accuracy":100,"uses":10,"port":null,
  "real_function":"Conexión en tres pasos (SYN, SYN-ACK, ACK) y entrega garantizada.",
@@ -139,6 +139,21 @@ Un kind nuevo requiere código; un movimiento nuevo con kinds existentes es solo
 (`port` se omite si no aplica; en TCP real no hay un único puerto, por eso no se pone.)
 
 Validaciones de `moves.json`: `type` existe; `power`/`accuracy` en rango; `kind` y params del catálogo exactos; `stat` y `state` en sus enums; `except_moves` y referencias a move existen; `sniffable` y `encrypted` no a la vez; `role: attack` exige un efecto con daño; `role: info` exige `reveal`; `uses`≥1; `port` entero en rango.
+
+### 3.3 Entorno del combate (`environment`)
+
+Un combate puede tener condiciones activas del lugar. Se declara en los datos que definen el combate (zonas de encuentros en `data/zones/*.json` y combates de gimnasio), no en el movimiento:
+
+```json
+"environment": {"conditions": ["interference"], "description_es": "Sala de máquinas: motores y fluorescentes."}
+```
+
+| Campo | Tipo | Req. | Regla |
+|---|---|---|---|
+| `environment.conditions` | array enum | O (`[]`) | Sin repetidos. De momento solo `"interference"`. Valor desconocido = error de carga. |
+| `environment.description_es` | string | O | Texto para el alumno (causa real: motores, fluorescentes, cables de corriente). |
+
+Efecto: mientras `interference` está activa, la precisión de los movimientos con `affected_by` que la incluya se multiplica por `balance.state_defaults.interference_accuracy_mult`. Los demás no se alteran. Validación: toda condición del entorno debe estar en el enum; todo valor de `affected_by` debe ser una condición conocida.
 
 ## 4. `data/creatures.json`
 
@@ -163,7 +178,7 @@ Raíz: `{"schema": 1, "creatures": [ ... ]}`.
 | `base_stats` | obj | R | `hp`,`atk`,`def`,`spd` enteros 1–255, sin claves extra. La evasión no es stat base: parte en escalón 0 (ver Dudas). |
 | `learnset` | array | R | `{level 1–100, move}`; `move` existe; sin duplicados; ≥1 movimiento a nivel 1; no más de `max_moves` a nivel 1 (los demás se aprenden al subir). Cada criatura debe poder tener un movimiento de ataque. |
 | `wild_levels` | [min,max] | O | 1–100, min≤max. |
-| `capture_requirement` | obj | R | `{"kind":"class","min_class":"C"\|"B"\|"A"}` o `{"kind":"subnet","network":"192.168.10.64","prefix":26}`. En `subnet`: `network` IPv4 válida, `prefix` 16–30 (rango pedagógico; ver Dudas), `network` alineada al prefijo (bits de host a 0) y dentro de RFC 1918. Si existe en `capture_networks` una red `subnet` idéntica, debe coincidir. |
+| `capture_requirement` | obj | R | `{"kind":"class","min_class":"C"\|"B"\|"A"}` `{"kind":"subnet","network":"192.168.10.64","prefix":26}` o `{"kind":"min_hosts","min_hosts":50}` (solo Regiones 3-4). En `min_hosts`: entero ≥2; la red elegida es válida si `2^(32-prefix) - 2 >= min_hosts` (p. ej. 50 → /26 = 62 vale, /27 = 30 no); la clase no se tiene en cuenta. En `subnet`: `network` IPv4 válida, `prefix` 16–30 (rango pedagógico; ver Dudas), `network` alineada al prefijo (bits de host a 0) y dentro de RFC 1918. Si existe en `capture_networks` una red `subnet` idéntica, debe coincidir. |
 | `sprite` | obj | R | `front` (obligatorio) e `icon`; ids de `assets/art/`. Solo se valida que sean string; la existencia del archivo se comprueba con un test de datos. |
 | `description` | string | R | Español, no vacío. |
 
@@ -188,11 +203,11 @@ Raíz: `{"schema": 1, "networks": [ ... ]}`.
 | Campo | Tipo | Req. | Regla |
 |---|---|---|---|
 | `id`, `name` | string | R | |
-| `kind` | enum | R | `class`, `subnet`, `apipa`, `dhcp_reservation`. |
+| `kind` | enum | R | `class`, `subnet`, `cidr`, `apipa`, `dhcp_reservation`. `cidr` (Regiones 3-4): bloque de cualquier tamaño (p. ej. `172.16.32.0/20`, `10.4.0.0/22`), `class: null`, prefijo 16–30, red alineada y dentro de RFC 1918; sirve para requisitos `min_hosts`. Se trata como `subnet` en `gateway` (`network+1`) y solapamientos. |
 | `class` | "A"\|"B"\|"C"\|null | R | Solo `kind=class` lo lleva no nulo. Coherencia: C→/24, B→/16, A→/8. |
-| `network` | IPv4 string o null | R | `null` solo en `dhcp_reservation`. Dirección **de red** del prefijo (bits de host a 0). `class`/`subnet`: dentro de RFC 1918 (`10/8`, `172.16/12`, `192.168/16`). `apipa`: exactamente `169.254.0.0`. |
-| `prefix` | int o null | R | `class`: 8, 16 o 24 según clase; `subnet`: 16–30; `null` solo en `dhcp_reservation`. `apipa`: 16. |
-| `gateway` | IPv4 o null | R | Almacenada explícita. Para `class`/`subnet` **debe ser `network+1`** (convención del juego, no obligación técnica; el validador la exige para mantener coherente la regla `.1`) y host utilizable. `null` en `apipa` y `dhcp_reservation`. |
+| `network` | IPv4 string o null | R | `null` solo en `dhcp_reservation`. Dirección **de red** del prefijo (bits de host a 0). `class`/`subnet`/`cidr`: dentro de RFC 1918 (`10/8`, `172.16/12`, `192.168/16`). `apipa`: exactamente `169.254.0.0`. |
+| `prefix` | int o null | R | `class`: 8, 16 o 24 según clase; `subnet`/`cidr`: 16–30; `null` solo en `dhcp_reservation`. `apipa`: 16. |
+| `gateway` | IPv4 o null | R | Almacenada explícita. Para `class`/`subnet`/`cidr` **debe ser `network+1`** (convención del juego, no obligación técnica; el validador la exige para mantener coherente la regla `.1`) y host utilizable. `null` en `apipa` y `dhcp_reservation`. |
 | `region_unlocked` | int | R | 1–4. Clase C→1, B→2, A→3 por design; no se fuerza. |
 | `failure_rate` | number o string | R | 0–1. Solo `apipa` puede ser >0. Puede ser el literal `"@balance.capture.apipa_failure_rate"`, que el loader resuelve (una sola fuente del valor). |
 | `needs_router` | bool | R | `true` en class/subnet; `dhcp_reservation` indica Router con DHCP (Región 4), tratado como regla de juego. |
@@ -234,7 +249,7 @@ Validaciones extra: ids únicos; no hay dos redes `class` con la misma letra; la
 | `creatures[].status` | enum R | `ready`, `blocked` (conflicto), `unusable_apipa` (capturada por APIPA, sin IP correcta). |
 | `blocked_reason` | enum | Solo con `blocked`: `ip_conflict` o `gateway_conflict` (tomó la `.1`). |
 | `network` / `ip` / `ip_attempt` | string | `ready`: `network` existe e `ip` es host utilizable dentro de ella (la `.1` no). `blocked`: `ip_attempt` (la IP rechazada), sin `ip`. `unusable_apipa`: `ip` en `169.254.x.x`, `network:"apipa"`. |
-| `networks[]` | array R | `id` existe en `capture_networks` y no se repite. `router.present` bool. `devices`: dict **ip→uid**; IP válida de host de la red, sin `.1`; el uid existe, `status:"ready"` y su `ip` coincide; un uid aparece una sola vez. `pending`: uids bloqueados de esa red (permiten dos criaturas "con la misma IP" sin romper el dict). |
+| `networks[]` | array R | `id` existe en `capture_networks` y no se repite. `router.present` bool. `devices`: dict **ip→uid**; IP válida de host de la red, sin `.1`; el uid existe, `status:"ready"` y su `ip` coincide; un uid aparece una sola vez. `pending`: uids bloqueados de esa red. En un conflicto de IP quedan bloqueadas **ambas** criaturas (la nueva y la que ya tenía la IP): las dos pasan a `blocked` con `ip_attempt` = la IP en conflicto, salen de `devices` y entran en `pending`. Reasignar una IP libre a cualquiera de las dos desbloquea a ambas (`ready`, la otra recupera la IP en conflicto si queda libre para ella). El conflicto con el Router en `.1` mantiene su regla (`gateway_conflict`, la red entera pierde la salida). |
 | `inventory` | dict id→int ≥0 | R. Ids de bolas y herramientas. |
 | `badges` | array string R | Sin repetidos. |
 | `flags` | dict string→bool\|int\|string | R. Progreso de historia y puzzles. |
@@ -254,7 +269,9 @@ Derivado, no se guarda: una red "sin salida" = `router.present == false` o hay u
   5. Mostrar resumen (nombre, insignias, nº de criaturas) y pedir confirmación; solo entonces sustituir. Conservar una copia de seguridad de la partida anterior hasta confirmar.
 - El código no es seguro contra manipulación (el alumno puede editarlo); las estadísticas son orientativas, no una evaluación fiable.
 
-## Dudas (para decidir con el usuario)
+## Dudas (histórico)
+
+Todas resueltas: ver "Decisiones confirmadas" más abajo.
 
 1. **Fórmula de stats**: design.md no define cómo pasar stats base a nivel ni progresión de XP/niveles. `balance.stat_formula` es una propuesta tipo clásico; confirmar o dar otra.
 2. **Evasión y precisión**: se tratan como escalones (±6) sobre 100 %, sin stat base. ¿Confirmar? ¿Evasión base por criatura?
@@ -272,15 +289,17 @@ Derivado, no se guarda: una red "sin salida" = `router.present == false` o hay u
 14. **Insignias**: `field_use.badge` usa ids libres; ¿lista cerrada en un `data/badges.json`?
 15. **Temas de estadísticas**: la lista inicial es una propuesta; ¿se quiere un `data/topics.json` con nombres en español para el menú del alumno?
 
-### Respuestas provisionales (pendientes de confirmar por el usuario)
+### Decisiones confirmadas
 
-Técnicas (valores en `balance.json`, ajustables): 1) fórmula de stats clásica propuesta; 2) evasión/precisión por escalones ±6, sin stat base; 8) Interferencia 3 turnos, precisión ×0,75 solo en movimientos `affected_by`; 9) prefijos /16–/30, siempre dentro de RFC 1918; 10) sí, la ficha muestra que 172.16.0.0/16 está dentro del bloque 172.16.0.0/12; 13) equipo 6, Servidor ilimitado en el MVP; 14) sí, `data/badges.json`; 15) sí, `data/topics.json` con nombres en español.
+Técnicas (valores en `balance.json`, ajustables): 1) fórmula de stats clásica propuesta; 2) evasión/precisión por escalones ±6, sin stat base; 8) Interferencia: **condición del entorno del combate** (§3.3), no estado ni efecto de Wi-Fi; precisión ×0,75 solo en movimientos `affected_by` mientras dure el entorno (sustituye a la propuesta de 3 turnos); 9) prefijos /16–/30, siempre dentro de RFC 1918; 10) sí, la ficha muestra que 172.16.0.0/16 está dentro del bloque 172.16.0.0/12; 13) equipo 6, Servidor ilimitado en el MVP; 14) sí, `data/badges.json`; 15) sí, `data/topics.json` con nombres en español.
 
-De juego (propuesta):
+De juego (confirmadas por el usuario):
 3) Sniffer copia solo movimientos `sniffable` (HTTP, FTP protocolo). Los cifrados aparecen como "cifrado" al revelar.
 4) NAT: "atacaste" = usaste un movimiento de rol Ataque en tu acción anterior, aunque fallara. El turno en que activas NAT no cuenta como ataque. Los movimientos de estado del rival funcionan; ICMP y Escaneo fallan.
 5) Firewall: el jugador elige la capa; la IA elige la capa que más ha usado el rival. Bloquea todos los movimientos de esa capa (ataque, estado e info). ACL: el jugador elige entre los movimientos ya vistos.
 6) IPv6 ignora NAT pero no Firewall (los firewalls también filtran IPv6).
 7) Cambiar de criatura o ser derrotado cancela TCP/FTP (se cierra la conexión). SMTP llega igualmente al hueco del rival (el correo ya se envió); VLAN/Proxy se aplican al llegar.
-11) Queda bloqueada la criatura a la que acabas de asignar la IP; la que ya la tenía sigue funcionando (como Windows al detectar un conflicto).
-12) Reserva DHCP: el jugador elige la red (con Router); el servidor asigna la siguiente IP libre y la muestra: "Reserva: 192.168.1.23 → <MAC>".
+11) **Cambiada:** quedan bloqueadas **las dos** criaturas (la recién asignada y la que ya tenía la IP); reasignar una IP libre a cualquiera de ellas desbloquea a ambas. El conflicto con el Router en `.1` mantiene su regla (toda la red pierde la salida).
+12) Reserva DHCP: el jugador elige la red (con Router); el servidor asigna la siguiente IP libre y la muestra: "Reserva: 192.168.1.23 → <MAC>" (nota: regla de juego; en la realidad la configura el administrador).
+
+Además (decisión de diseño): Región 3 "el fin de las clases": `capture_requirement.kind = "min_hosts"` y redes `cidr` (solo Regiones 3-4); la notación CIDR se muestra siempre.
