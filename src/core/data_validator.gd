@@ -138,35 +138,9 @@ static func _idstr(o: Dictionary, file: String) -> String:
 
 # ---------- IPv4 helpers ----------
 
-## Returns the address as int, or -1 if the string is not a valid dotted IPv4.
+## Thin wrapper over IPv4.parse (kept for callers/tests): -1 if invalid.
 static func ip_to_int(s: Variant) -> int:
-	if typeof(s) != TYPE_STRING:
-		return -1
-	var parts: PackedStringArray = (s as String).split(".")
-	if parts.size() != 4:
-		return -1
-	var v: int = 0
-	for p: String in parts:
-		if p.is_empty() or p.length() > 3 or (p.length() > 1 and p.begins_with("0")):
-			return -1
-		for c: String in p:
-			if c < "0" or c > "9":
-				return -1
-		var n: int = p.to_int()
-		if n < 0 or n > 255:
-			return -1
-		v = (v << 8) | n
-	return v
-
-
-static func prefix_mask(prefix: int) -> int:
-	return (0xFFFFFFFF << (32 - prefix)) & 0xFFFFFFFF
-
-
-static func _in_rfc1918(ip: int) -> bool:
-	return (ip & 0xFF000000) == 0x0A000000 \
-		or (ip & 0xFFF00000) == 0xAC100000 \
-		or (ip & 0xFFFF0000) == 0xC0A80000
+	return IPv4.parse(s)
 
 
 static func _class_block_ok(cls: String, ip: int) -> bool:
@@ -511,9 +485,9 @@ static func _validate_capture_req(cr: Dictionary, w: String, errs: PackedStringA
 				if pf < 16 or pf > 30:
 					errs.append("%s > prefix: debe estar entre 16 y 30." % w)
 				elif ip >= 0:
-					if (ip & prefix_mask(pf)) != ip:
+					if (ip & IPv4.mask_int(pf)) != ip:
 						errs.append("%s > network: no es dirección de red para /%d." % [w, pf])
-					if not _in_rfc1918(ip):
+					if not IPv4.is_private_rfc1918(ip):
 						errs.append("%s > network: debe estar dentro de RFC 1918." % w)
 		_:
 			errs.append("%s > kind: debe ser 'class' o 'subnet'." % w)
@@ -567,7 +541,7 @@ static func validate_networks(d: Variant, balance: Dictionary) -> PackedStringAr
 			errs.append("%s > prefix: en 'subnet' debe estar entre 16 y 30." % w)
 		if ip < 0 or pf < 8 or pf > 30:
 			continue
-		if (ip & prefix_mask(pf)) != ip:
+		if (ip & IPv4.mask_int(pf)) != ip:
 			errs.append("%s > network: %s no es dirección de red para /%d." % [w, o["network"], pf])
 		if kind == "apipa":
 			if ip != ip_to_int("169.254.0.0") or pf != 16:
@@ -575,7 +549,7 @@ static func validate_networks(d: Variant, balance: Dictionary) -> PackedStringAr
 			if o.get("gateway") != null:
 				errs.append("%s > gateway: debe ser null en 'apipa'." % w)
 			continue
-		if not _in_rfc1918(ip):
+		if not IPv4.is_private_rfc1918(ip):
 			errs.append("%s > network: debe estar dentro de RFC 1918." % w)
 		if kind == "class":
 			if CLASS_PREFIX.has(cls):
@@ -591,12 +565,12 @@ static func validate_networks(d: Variant, balance: Dictionary) -> PackedStringAr
 		var gw: int = ip_to_int(o.get("gateway"))
 		if gw < 0:
 			errs.append("%s > gateway: IPv4 no válida o ausente." % w)
-		elif (gw & prefix_mask(pf)) != ip:
+		elif (gw & IPv4.mask_int(pf)) != ip:
 			errs.append("%s > gateway: %s no pertenece a la red %s/%d." % [w, o["gateway"], o["network"], pf])
 		elif gw != ip + 1:
 			errs.append("%s > gateway: debe ser la primera IP útil (network+1)." % w)
 		for r: Array in ranges:
-			var m: int = prefix_mask(mini(pf, int(r[2])))
+			var m: int = IPv4.mask_int(mini(pf, int(r[2])))
 			if (ip & m) == (int(r[1]) & m):
 				errs.append("%s: se solapa con la red '%s'." % [w, r[0]])
 		ranges.append([o.get("id"), ip, pf])
