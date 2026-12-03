@@ -1,0 +1,30 @@
+# Manual-only: run from the Actions tab ("Run workflow"). Never triggers on push/PR.
+name: Export Web
+
+on:
+  workflow_dispatch:
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.7.2-stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot and web templates
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION
+          curl -sSfL -o godot.zip "$base/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip && sudo mv Godot_v${GODOT_VERSION}_linux.x86_64 /usr/local/bin/godot
+          curl -sSfL -o tpl.tpz "$base/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          dir=~/.local/share/godot/export_templates/${GODOT_VERSION/-/.}
+          mkdir -p "$dir"
+          unzip -joq tpl.tpz 'templates/web_nothreads*' 'templates/version.txt' -d "$dir"
+      - name: Run tests
+        run: tools/run_tests.sh
+      - name: Export
+        run: tools/export_web.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: netcreatures-web
+          path: build/web

@@ -29,7 +29,7 @@ Física (1) → Enlace (2) → Red (3) → Transporte (4) → Física (1)
 | Transp. | ×2 | ×1 | ×0,5 | ×1 | ×1 |
 | Aplic. | ×1 | ×1 | ×1 | ×1 | ×1 |
 
-- Cada capa es muy eficaz contra la de encima, porque la de arriba depende de ella. **Transporte → Física es solo una regla de equilibrio** (para que Física tenga debilidad); no se presenta como hecho técnico.
+- **Toda la tabla es una regla de juego.** La justificación pedagógica orientativa es que cada capa depende de la de abajo; **Transporte → Física es solo una regla de equilibrio** (para que Física tenga debilidad). Nada de esto se presenta como hecho técnico.
 - Sin inmunidades (×0). Bonus por usar un movimiento del mismo tipo que la criatura (STAB): ×1,5.
 - Daño (ajustable en `data/`): `floor(((2·Nivel/5 + 2) · Potencia · Ataque/Defensa) / 50 + 2) · efectividad · STAB`.
 - La tabla vive en `data/type_chart.json`.
@@ -61,7 +61,7 @@ Roles: **Ataque** (hace daño), **Estado** (cambia estadísticas o estados), **D
 | STP (cable) | 1 | Ataque + Defensa | Daño medio y sube tu defensa; pocos usos | Cada par apantallado: más protección, más caro y grueso |
 | Fibra multimodo | 1 | Ataque | Daño alto; ignora Interferencia | Luz, no electricidad: inmune a interferencias; distancias cortas |
 | Fibra monomodo | 1 | Ataque | Daño muy alto, prioridad alta, muy pocos usos | Láser, largas distancias, la más cara |
-| Wi-Fi | 1 | Ataque + Estado | Daño medio, precisión 80 %; aplica Interferencia al rival | Medio compartido por radio; interferencias |
+| Wi-Fi | 1 | Ataque + Estado | Daño medio, precisión 80 % (regla de juego); aplica Interferencia al rival (pendiente de rediseño, ver nota) | Medio compartido por radio; sufre interferencias de otras redes y aparatos |
 | Ethernet | 2 | Ataque | Daño medio estándar | Envía tramas a una MAC concreta |
 | Spanning Tree | 2 | Defensa | Quita tus estados negativos y te protege de nuevos 3 turnos | Corta los bucles antes de que tumben la red: prevenir mejor que curar |
 | ARP | 2 | Estado | "Resuelve" al rival: baja su evasión | Traduce IP → MAC (entre capa 2 y 3) |
@@ -75,8 +75,8 @@ Roles: **Ataque** (hace daño), **Estado** (cambia estadísticas o estados), **D
 | Firewall | 3 | Defensa | 3 turnos: bloquea los ataques de la capa que elijas | Filtra tráfico por reglas |
 | ACL | 3 | Defensa | Bloquea un movimiento concreto del rival que ya hayas visto | Reglas de permitir/denegar en un router |
 | VPN | 3 | Defensa | 3 turnos: Cifrado y sube tu evasión | Túnel cifrado: protege tu información |
-| TCP | 4 | Ataque | 2 turnos: "SYN → SYN-ACK" sin daño, luego "ACK + datos": daño alto, nunca falla | Conexión en tres pasos; entrega garantizada |
-| UDP | 4 | Ataque | Instantáneo, daño medio, precisión 70 % | Sin conexión ni confirmación: rápido pero sin garantías |
+| TCP | 4 | Ataque | 2 turnos: "SYN → SYN-ACK" sin daño, luego "ACK + datos": daño alto, nunca falla (el 100 % es regla de juego) | Conexión en tres pasos; entrega garantizada con retransmisiones |
+| UDP | 4 | Ataque | Instantáneo, daño medio, precisión 70 % (regla de juego) | Sin conexión ni confirmación: rápido pero sin garantías; normalmente llega |
 | Retransmisión | 4 | Ataque | Repite tu ataque anterior si falló, sin fallo. No funciona si era UDP | TCP reenvía lo perdido; UDP no |
 | Control de flujo | 4 | Estado | Baja la velocidad del rival | El receptor frena al emisor (ventana) |
 | Escaneo de puertos | 4 | Info | Revela los movimientos de capa 4 y 7 del rival. Falla contra NAT | Puertos abiertos y servicios (nmap) |
@@ -98,7 +98,7 @@ Cada criatura salvaje es un dispositivo sin red. Para capturarla se le asigna un
 
 ### 4.1 Redes por clase
 
-Una criatura se captura con una red de su clase **o superior** (C < B < A). Al principio todas son de clase C.
+Una criatura se captura con una red de su clase **o superior** (C < B < A). Es una **regla de juego**: en la realidad la clase no limita qué equipos se conectan. Al principio todas son de clase C.
 
 | Red | Ejemplo | Máscara | Hosts | Lo que enseña | Región |
 |---|---|---|---|---|---|
@@ -117,11 +117,11 @@ Algunas criaturas solo se conectan a una subred concreta (p. ej. `192.168.10.64/
 - No se escribe IP: la criatura se pone una `169.254.x.x`, como un equipo sin servidor DHCP.
 - Captura cualquier criatura **no rara**, sin requisito de clase ni de subred, con **porcentaje de fallo alto** (en los datos; propuesta inicial ~50 %).
 - La criatura queda **inutilizable** (no combate) hasta que en la base se le asigna una IP correcta. Si el alumno se equivoca, se aplican las reglas de validación normales.
-- La ficha explica que el fallo es una regla de juego; lo real es que APIPA solo sirve para el enlace local.
+- La ficha explica que el fallo es una regla de juego. Lo real: APIPA usa `169.254.0.0/16` (no es RFC 1918), no tiene puerta de enlace y solo comunica con el mismo enlace local.
 
 ### 4.4 Bola maestra: Reserva DHCP
 
-Al lanzarla, el juego explica que el servidor DHCP ha hecho una reserva para ese dispositivo y la criatura queda capturada automáticamente. **Nunca falla.** Es rara. Necesita el Router como servidor DHCP (Región 4, §4.6).
+Al lanzarla, el juego explica que el servidor DHCP tiene una reserva que asocia la MAC del dispositivo a una IP fija, y la criatura queda capturada automáticamente. **Regla de juego:** la reserva se crea al momento con la siguiente IP libre de la red elegida; en la realidad la configura el administrador. **Nunca falla.** Es rara. Necesita el Router como servidor DHCP (Región 4, §4.6).
 
 ### 4.5 Validación (lógica pura en `src/network/`)
 

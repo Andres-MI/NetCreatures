@@ -30,17 +30,19 @@ Formato: tiles de 48×48 en formato RPG Maker MV/MZ (autotiles A2, A5, B y chars
 
 _(vacío)_
 
-## Audio (candidatos CC0, pendiente de elegir)
+## Audio (candidatos, pendiente de elegir)
 
-| Pack | Autor | Uso |
+Estilo buscado: música tipo GBA/DS (orquestal sampleado, no chiptune puro).
+
+| Pack | Licencia | Notas |
 |---|---|---|
-| [15 Melodic RPG Chiptunes](https://opengameart.org/content/15-melodic-rpg-chiptunes) | Aureolus_Omicron | Música: título, pueblo, mazmorra, combate (OGG + MIDI, en bucle) |
-| [CC0 Retro Music](https://opengameart.org/content/cc0-retro-music) | varios | Música alternativa |
-| [512 Sound Effects (8-bit style)](https://opengameart.org/content/512-sound-effects-8-bit-style) | SubspaceAudio | Efectos de sonido |
-| [CC0 Chiptune FX](https://opengameart.org/content/cc0-chiptune-fx) | draht | Efectos alternativos |
-| Interface Sounds / RPG Audio | Kenney | Sonidos de interfaz (comprobar licencia en kenney.nl) |
+| [RPG Music Pack (David Vitas)](https://80.lv/articles/add-the-style-of-old-jrpgs-to-your-game-with-this-free-music-pack) | CC-BY | Pueblo, mapa, combate, victoria, jefe |
+| [GBA Free Music Asset Pack Sampler (Beatscribe)](https://beatscribe.itch.io/gba-free-music-asset-pack) | CC0 | Pensado para GBA; .it y .wav |
+| [16-bit Free Music (itch.io, tag 16-bit)](https://itch.io/game-assets/free/tag-16-bit/tag-music) | varias | Hay un pack CC0 de 28 temas estilo SNES |
+| [16-bit (J)RPG Free Music Pack](https://graysoft.dev/3d/_/16-bit-j-rpg-free-music-pack-oga-16-bit-jrpg-.html) | CC (según archivo) | Revisar licencia de cada tema |
+| [512 Sound Effects (8-bit)](https://opengameart.org/content/512-sound-effects-8-bit-style) | CC0 | Efectos (retro, revisar si encajan) |
 
-Descartado: Bite Sized RPG Tunes (licencia ambigua).
+Descartados: soundfonts de GBA/DS (casi todos extraídos de juegos comerciales).
 
 ## Arte propio
 
