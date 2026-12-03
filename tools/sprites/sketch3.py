@@ -11,7 +11,7 @@ P = {
     'V': (96, 104, 126, 255), 'v': (64, 70, 90, 255), 'u': (44, 48, 64, 255), 'U': (18, 20, 28, 255),
     'c': (40, 220, 240, 255), 'C': (170, 250, 255, 255), 'O': (255, 150, 40, 255),
     'd': (48, 58, 84, 255), 'D': (20, 24, 38, 255),
-    'H': (156, 166, 186, 255), 'I': (100, 110, 132, 255), 'i': (64, 72, 92, 255), 'F': (18, 20, 30, 255),
+    'H': (190, 200, 218, 255), 'I': (140, 152, 176, 255), 'i': (96, 106, 130, 255), 'F': (18, 20, 30, 255),
     'M': (196, 202, 216, 255), 'm': (136, 142, 162, 255), 'E': (26, 30, 40, 255), 'N': (90, 255, 120, 255),
     'h': (0, 0, 0, 70),
 }
@@ -27,8 +27,8 @@ def half(rows):
 TECH = half([
     "................", "...........QQQQQ", ".........QQaAAAA", "........QaAAaAAA",
     ".......QaAAaAAaA", ".......QaAaaAAaa", ".......QaaQaaaQa", ".......QaQSSaQSS",
-    ".......QaoSaaaSS", ".......QaoSkkSSS", ".......QooSSSSSS", "........osSSSSSs",
-    "........osSSSSSS", "........osSSSSoo", ".........osSSSSS", "..........oooooo",
+    ".......QaoSSSSSS", ".......QaoSkkSSS", ".......QooSSSSSS", "........osSSSSSs",
+    "........osSSSoSS", "........osSSSSoo", ".........osSSSSS", "..........oooooo",
     "...........osSSS", ".......UUVVVUsss", ".....UUVVvvvVUUU", "....UVVvvvvvvvvc",
     "....UVvvvvvvvOvc", "...UVvUvvvvvvOvc", "...UVvUvvvvvvOvc", "...UVvUvvvvvWWWc",
     "...UVvUvvvvvWkWc", "...UvvUvvvvvWWWc", "...UvvUvvvvvvvvc", "...UvuUvvvvvvvvc",
@@ -42,8 +42,8 @@ SWITCHO = half([
     "........FHIF....................", "........FHIiF...................", ".......FHIIiF...................",
     ".......FHIIiiF..................", "......FHIIIiiF.....FFFFFFFFFFFFF", "......FHIIIiiFFFFFFHHHHHHHHHHHHH",
     "......FHIIIiFHHHHHHIIIIIIIIIIIII", ".......FIIiFHIIIIIIIIIIIIIIIIIII", ".......FIIFHIIIIIIIIIIIIIIIIIIII",
-    "........FFHIIIIIIIIIIIIIIIIIIIII", "........FHIIIFFFFIIIIIIIIIIIIIII", "........FIIIIIFccFFIIIIIIIIIIIII",
-    "........FIIIIIFCCccFFIIIIIIIIIII", "........FiIIIIIFCCCCcFIIIIIIIIII", "........FiiIIIIIFFFFFIIIIIIIIIII",
+    "........FFHIIIIIIIIIIIIIIIIIIIII", "........FHIIIIFFFFIIIIIIIIIIIIII", "........FIIIIFCCccFIIIIIIIIIIIII",
+    "........FIIIIFCWccFIIIIIIIIIIIII", "........FiIIIFccccFIIIIIIIIIIIII", "........FiiIIIFFFFIIIIIIIIIIIIII",
     ".........FiiIIIIIIIIIIIIIFFFFFFF", ".........FiiiIIIIIIIIIIIFHHHHHHH", "..........FiiiIIIIIIIIIFHIIFIIFI",
     "...........FiiiiiiiiiiiFIIIFIIFI", "............FFiiiiiiiiiFiiiiiiii", "..............FFFFFiiiiFFFFFFFFF",
     ".......FFFFFFFFFFFFFFFFFFFFFFFFF", ".....FFHHHHHHHFMMMMMMMMMMMMMMMMM", "....FHHIIIIIIIFMmmmmmmmmmmmmmmmm",
@@ -52,7 +52,7 @@ SWITCHO = half([
     "...FiiiIIIIIIIIFIIIIIIIIIIIIcccc", "....FiiiIIIIIIIFIIIIIIIIIIIcCCCC", "....FiiiiIIIIIFIIIIIIIIIIIIIcccc",
     ".....FiiiiIIIIFiiiiiiiiiiiiiiiii", ".....FiiiiiIIIFFFFFFFFFFFFFFFFFF", ".....FiiiIIIIF..................",
     ".....FiiIIIIIF..................", ".....FiIIIIIIF..................", ".....FiIIIIIIF..................",
-    "....FHHIIIIIIIF.................", "...FHHHHIIIIIIIF................", "...FcFcFcFIIIIIF................",
+    "....FHHIIIIIIIF.................", "...FHHHHIIIIIIIF................", "...FiiiiiiIIIIIF................",
     "...FFFFFFFFFFFFF................", "..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhh", "....hhhhhhhhhhhhhhhhhhhhhhhhhhhh",
 ])
 
@@ -64,7 +64,7 @@ for x in range(2):
         ow.paste(grass, (x * 48, y * 48))
 ow.alpha_composite(render(TECH, P, 32, 48, 1), (32, 32))
 ow = ow.resize((ow.width * 4, ow.height * 4), Image.NEAREST)
-battle = Image.new('RGBA', (96, 96), (30, 36, 48, 255))
+battle = Image.new('RGBA', (96, 96), (214, 226, 236, 255))
 battle.alpha_composite(render(SWITCHO, P, 64, 64, 4), (16, 24))
 battle = battle.resize((battle.width * 4, battle.height * 4), Image.NEAREST)
 sheet = Image.new('RGBA', (ow.width + battle.width + 24, max(ow.height, battle.height)), (20, 22, 30, 255))
