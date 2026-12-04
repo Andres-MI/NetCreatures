@@ -13,7 +13,7 @@
    "wild_levels":[2,5],
    "capture_requirement":{"kind":"class","min_class":"C"},
    "sprite":{"front":"wyfox_front","icon":"wyfox_icon"},
-   "description":"Una zorra con antenas por orejas: capta señales a cualquier distancia."},
+   "description":"Una zorra con antenas por orejas: capta señales inalámbricas, más débiles con la distancia y los obstáculos."},
   {"id":"portoise","name":"Portoise","types":["datalink"],"region":1,"rare":false,
    "base_stats":{"hp":55,"atk":40,"def":55,"spd":30},
    "learnset":[{"level":1,"move":"utp"},{"level":1,"move":"icmp"}],

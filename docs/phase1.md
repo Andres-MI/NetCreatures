@@ -114,7 +114,7 @@ Derivado, no guardado (`router.present == false` o algún `pending` con `gateway
 
 - Las criaturas de esa red **no pueden salir de la base**: la puerta de la casa muestra el aviso "Tu equipo no puede salir: la red no tiene salida" y el jugador solo puede salir si su equipo (criaturas `ready` con red con salida) cumple la regla definida en Dudas.
 - No hay acceso al Servidor ni transferencia equipo <-> Servidor.
-- Una criatura capturada en el campo cuya red no tiene salida queda en `pending`/dispositivos de la base, no en el equipo.
+- Una criatura capturada en el campo cuya red no tiene salida ocupa hueco de equipo (o de Servidor si el equipo está lleno) pero no puede salir de la base. Siempre aparece en la lista de dispositivos de su red, desde donde se le cambia la IP aunque el Servidor no sea accesible.
 
 ## 8. Estadísticas del alumno (temas)
 
