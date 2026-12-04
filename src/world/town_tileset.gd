@@ -5,6 +5,11 @@ extends RefCounted
 
 const DIR: String = "res://assets/tilesets/extracted/"
 const GRASS_TALL: String = "res://assets/art/placeholder/grass_tall.png"
+const ROOFS: String = "res://assets/art/tiles/roofs.png"  # own art (tools/sprites/roofs.py)
+## Roof colours in roofs.png order (5x2 tiles each, stacked).
+const ROOF_COLOURS: Array[String] = ["red", "blue", "yellow", "green"]
+## Facade rows in CGS_Rural_A5 (3 tiles: window | plain | window).
+const FACADE_ROWS: Dictionary = {"pink": 11, "yellow": 12, "green": 13, "peach": 14, "sky": 15}
 
 ## name -> [source_path, atlas coords]. Sources are created in the order of SOURCES.
 const SOURCES: Array[String] = [
@@ -13,6 +18,8 @@ const SOURCES: Array[String] = [
 	DIR + "CGS_RuralB.png",
 	DIR + "CGS_RuralCSpr.png",
 	GRASS_TALL,
+	DIR + "CGS_UrbanB.png",
+	ROOFS,
 ]
 const TILES: Dictionary = {
 	"grass": [0, Vector2i(0, 0)],
@@ -34,16 +41,31 @@ const TILES: Dictionary = {
 	"tree2_trunk": [3, Vector2i(7, 3)],
 	"bush": [3, Vector2i(3, 1)],
 	"grass_tall": [4, Vector2i(0, 0)],
+	"door": [5, Vector2i(4, 3)],
 }
+
+
+static func all_tiles() -> Dictionary:
+	## TILES plus generated names: "roof_<colour>_<dx>_<dy>" and "facade_<colour>_<0..2>".
+	var t: Dictionary = TILES.duplicate()
+	for i: int in range(ROOF_COLOURS.size()):
+		for dx: int in range(5):
+			for dy: int in range(2):
+				t["roof_%s_%d_%d" % [ROOF_COLOURS[i], dx, dy]] = [6, Vector2i(dx, i * 2 + dy)]
+	for colour: String in FACADE_ROWS:
+		for c: int in range(3):
+			t["facade_%s_%d" % [colour, c]] = [1, Vector2i(c, FACADE_ROWS[colour])]
+	return t
 
 
 static func build() -> Dictionary:
 	## Returns {tileset: TileSet, tiles: {name: [source_id, coords]}}
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(48, 48)
+	var tiles: Dictionary = all_tiles()
 	var used: Dictionary = {}
-	for tname: String in TILES:
-		var spec: Array = TILES[tname]
+	for tname: String in tiles:
+		var spec: Array = tiles[tname]
 		var src_idx: int = spec[0]
 		if not used.has(src_idx):
 			used[src_idx] = {}
@@ -56,4 +78,4 @@ static func build() -> Dictionary:
 		for coords: Vector2i in used.get(i, {}):
 			atlas.create_tile(coords)
 		ts.add_source(atlas, i)
-	return {"tileset": ts, "tiles": TILES}
+	return {"tileset": ts, "tiles": tiles}

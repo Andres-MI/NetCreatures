@@ -49,4 +49,6 @@ Descartados: soundfonts de GBA/DS (casi todos extraídos de juegos comerciales).
 
 ## Arte propio
 
+- `assets/art/tiles/roofs.png` (`tools/sprites/roofs.py`): tejados propios; el pack no trae tejados. Las fachadas, puertas y ventanas son tiles de CreativaStudio sin modificar.
+
 Generado por código en `assets/art/` (licencia del proyecto): criaturas, jugador y 4-5 NPC (estilo RPG clásico de criaturas, paleta del pack), tejados simples recoloreados (si el pack no trae), hierba alta, equipos de red, iconos e interfaz.

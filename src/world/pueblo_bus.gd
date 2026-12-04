@@ -17,7 +17,6 @@ const TOP_HOUSES: Array[int] = [8, 15, 22, 29, 36, 43, 50]
 const BOTTOM_HOUSES: Array[int] = [10, 17, 24, 31, 38, 45]
 const PLAYER_HOUSE_INDEX: int = 1
 const SPAWN_CELL: Vector2i = Vector2i(17, 7)
-const DOOR_TEXTURE: String = "res://assets/art/placeholder/door.png"
 const NPC_SCENE: PackedScene = preload("res://scenes/world/npc.tscn")
 const ZONE_SCENE: PackedScene = preload("res://scenes/world/encounter_zone.tscn")
 
@@ -120,43 +119,44 @@ func _build_ground() -> void:
 		_put(ground, x, 9, "sidewalk")
 
 
-func _house(x0: int, wall_rows: Array[int], roof_rows: Array[int], door_row: int, roof: String, wall: String, door_id: String, opens_to: String) -> void:
+func _house(x0: int, wall_rows: Array[int], roof_rows: Array[int], door_row: int, roof: String, facade: String, door_id: String, opens_to: String) -> void:
+	## 5-tile-wide house: own roof (2 rows) + CreativaStudio facade tiles (unmodified).
 	for dx: int in range(5):
+		for i: int in range(roof_rows.size()):
+			_put(objects, x0 + dx, roof_rows[i], "roof_%s_%d_%d" % [roof, dx, i])
 		for r: int in wall_rows:
-			_put(ground, x0 + dx, r, wall)
-			_put(objects, x0 + dx, r, wall)
-		for r: int in roof_rows:
-			_put(objects, x0 + dx, r, roof)
-	var window_row: int = wall_rows[0] if door_row == wall_rows[1] else wall_rows[1]
-	for dx: int in [1, 3]:
-		_put(objects, x0 + dx, window_row, "window")
+			# window tiles at both ends of the upper row; plain wall elsewhere
+			var col: int = 1
+			if r == wall_rows[0] and dx == 0:
+				col = 0
+			elif r == wall_rows[0] and dx == 4:
+				col = 2
+			_put(ground, x0 + dx, r, "facade_%s_%d" % [facade, col])
+			_put(objects, x0 + dx, r, "facade_%s_%d" % [facade, col])
 	if door_row < 0:
 		return  # back side of the house: no door
-	# door cell: walkable floor, no object tile
+	# door cell: walkable (no object tile); facade stays on Ground, door drawn on the visual Grass layer
 	objects.erase_cell(Vector2i(x0 + 2, door_row))
+	_put(grass, x0 + 2, door_row, "door")
 	var door := Door.new()
 	door.door_id = door_id
 	door.opens_to = opens_to
-	var spr := Sprite2D.new()
-	spr.texture = load(DOOR_TEXTURE) as Texture2D
-	spr.centered = false
-	door.add_child(spr)
 	doors_root.add_child(door)
 	door.place_at(Vector2i(x0 + 2, door_row))
 	_doors[door.cell] = door
 
 
 func _build_houses() -> void:
-	var roofs: Array[String] = ["roof_blue", "roof_red", "roof_yellow"]
-	var walls: Array[String] = ["wall_cream", "wall_peach", "wall_green"]
+	var roofs: Array[String] = ["blue", "yellow", "green"]
+	var facades: Array[String] = ["yellow", "green", "sky", "pink"]
 	for i: int in range(TOP_HOUSES.size()):
 		var x0: int = TOP_HOUSES[i]
 		var is_player: bool = i == PLAYER_HOUSE_INDEX
-		_house(x0, [4, 5], [2, 3], 5, "roof_red" if is_player else roofs[i % 3], "wall_peach" if is_player else walls[i % 3],
+		_house(x0, [4, 5], [2, 3], 5, "red" if is_player else roofs[i % 3], "peach" if is_player else facades[i % 4],
 			"home" if is_player else "top_%d" % i, "base" if is_player else "")
 	for i: int in range(BOTTOM_HOUSES.size()):
 		# south side of the street: we see the roof first and the back wall (no door)
-		_house(BOTTOM_HOUSES[i], [12, 13], [10, 11], -1, roofs[(i + 1) % 3], walls[(i + 2) % 3], "bottom_%d" % i, "")
+		_house(BOTTOM_HOUSES[i], [12, 13], [10, 11], -1, roofs[(i + 1) % 3], facades[(i + 2) % 4], "bottom_%d" % i, "")
 	var home_x: int = TOP_HOUSES[PLAYER_HOUSE_INDEX]
 	_put(objects, home_x + 5, 6, "mailbox")
 	# street lamps in the gaps between top houses

@@ -11,4 +11,6 @@ unzip -oq assets/tilesets/CGS_Rural_FREE.zip -d "$TMP"
 for f in CGS_Rural_A5 CGS_RuralB CGS_RuralCSpr CGS_Urban_A2; do
   cp "$TMP/CGS_Rural_FREE/TILESETS/$f.png" "$OUT/$f.png"
 done
+unzip -oq assets/tilesets/CGS_RU_HouseFree.zip 'img/tilesets/CGS_UrbanB.png' -d "$TMP"
+cp "$TMP/img/tilesets/CGS_UrbanB.png" "$OUT/CGS_UrbanB.png"
 echo "Extracted to $OUT"
