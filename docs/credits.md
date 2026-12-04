@@ -28,7 +28,10 @@ Formato: tiles de 48×48 en formato RPG Maker MV/MZ (autotiles A2, A5, B y chars
 
 ## En uso
 
-_(vacío)_
+| Recurso | Origen | Notas |
+|---|---|---|
+| `assets/tilesets/extracted/` (CGS_Rural_A5, CGS_RuralB, CGS_RuralCSpr, CGS_Urban_A2) | CreativaStudio, pack Rural FREE | PNG extraídos **sin modificar** con `tools/extract_tiles.sh`. Crédito en el pie de la pantalla de título ("Tiles: CreativaStudio"). Licencia del pack aún por confirmar (ver arriba). |
+| `assets/art/placeholder/` (criaturas, personajes, hierba alta, puerta) | Propio | Generados por código con `tools/sprites/placeholders.py`; placeholders hasta decidir el estilo. |
 
 ## Audio (candidatos, pendiente de elegir)
 

@@ -1,5 +1,192 @@
-extends Control
-## Placeholder entry scene for Phase 0.
+extends Node
+## Main: switches between title, world and base screen and routes signals between systems
+## (zone steps -> EncounterRoller -> capture dialog; NPC interaction -> dialogue box).
+
+const TITLE_SCENE: PackedScene = preload("res://scenes/ui/title_screen.tscn")
+const WORLD_SCENE: PackedScene = preload("res://scenes/world/pueblo_bus.tscn")
+const BASE_SCENE: PackedScene = preload("res://scenes/ui/base_screen.tscn")
+const DIALOGUE_SCENE: PackedScene = preload("res://scenes/ui/dialogue_box.tscn")
+const CAPTURE_SCENE: PackedScene = preload("res://scenes/ui/capture_dialog.tscn")
+const STATS_SCENE: PackedScene = preload("res://scenes/ui/stats_screen.tscn")
+const SAVE_MENU_SCENE: PackedScene = preload("res://scenes/ui/save_menu.tscn")
+
+var _rng := RandomNumberGenerator.new()
+var _title: TitleScreen
+var _world: PuebloBus
+var _base: BaseScreen
+var _ui_layer: CanvasLayer
+var _dialogue: DialogueBox
+var _capture: CaptureDialog
+var _stats: StatsScreen
+var _save_menu: SaveMenu
+var _in_game: bool = false
+
 
 func _ready() -> void:
-	$Label.text = "NetCreatures — Fase 0 (%d errores de datos)" % DataLoader.errors.size()
+	_rng.randomize()
+	get_tree().set_auto_accept_quit(false)
+	_ui_layer = CanvasLayer.new()
+	_ui_layer.layer = 10
+	add_child(_ui_layer)
+	_dialogue = DIALOGUE_SCENE.instantiate()
+	add_child(_dialogue)
+	_capture = CAPTURE_SCENE.instantiate()
+	_capture.closed.connect(_on_capture_closed)
+	add_child(_capture)
+	_stats = STATS_SCENE.instantiate()
+	add_child(_stats)
+	_save_menu = SAVE_MENU_SCENE.instantiate()
+	_save_menu.imported.connect(_on_imported)
+	add_child(_save_menu)
+	_show_title()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if _in_game:
+			SaveManager.save_now()
+		get_tree().quit()
+
+
+# ---------- title ----------
+
+func _show_title() -> void:
+	_in_game = false
+	if _world != null:
+		_world.queue_free()
+		_world = null
+	_title = TITLE_SCENE.instantiate()
+	_title.new_game_requested.connect(_on_new_game)
+	_title.continue_requested.connect(_on_continue)
+	_title.import_requested.connect(func() -> void: _save_menu.open_menu(1))
+	add_child(_title)
+
+
+func _on_new_game(player_name: String) -> void:
+	GameState.new_game(player_name)
+	SaveManager.save_now()
+	_start_world()
+
+
+func _on_continue() -> void:
+	if SaveManager.load_game():
+		_start_world()
+
+
+func _on_imported() -> void:
+	if _title != null:
+		_title.queue_free()
+		_title = null
+	_start_world()
+
+
+# ---------- world ----------
+
+func _start_world() -> void:
+	if _title != null:
+		_title.queue_free()
+		_title = null
+	if _world != null:
+		_world.queue_free()
+		_world = null
+	if _base != null:
+		_base.visible = false
+	_world = WORLD_SCENE.instantiate()
+	add_child(_world)
+	_world.step_finished.connect(_on_step)
+	_world.step_in_zone.connect(_on_zone_step)
+	_world.interacted.connect(_on_interacted)
+	_world.door_entered.connect(_on_door_entered)
+	var pos: Vector2i = GameState.player_pos
+	if pos == Vector2i.ZERO or _world.is_blocked(pos):
+		pos = PuebloBus.SPAWN_CELL
+	_world.spawn_player(pos)
+	_in_game = true
+	if not bool(GameState.get_flag("intro_done", false)):
+		await get_tree().create_timer(0.6).timeout
+		if _world != null:
+			_talk_to_professor()
+
+
+func _on_step(cell: Vector2i) -> void:
+	GameState.player_pos = cell
+	if not bool(GameState.get_flag("intro_done", false)) and _world.professor != null:
+		var d: Vector2i = cell - _world.professor.cell
+		if absi(d.x) + absi(d.y) <= 2 and not _dialogue.is_open():
+			_talk_to_professor()
+
+
+func _on_zone_step(zone_id: String) -> void:
+	if _capture.visible or _dialogue.is_open() or not bool(GameState.get_flag("intro_done", false)):
+		return
+	var roll: Dictionary = EncounterRoller.roll(DataLoader.get_zone(zone_id), _rng)
+	if roll.is_empty():
+		return
+	_world.set_frozen(true)
+	_capture.open(str(roll["species"]), int(roll["level"]))
+
+
+func _on_capture_closed(_outcome: String) -> void:
+	_world.set_frozen(false)
+	SaveManager.request_autosave()
+
+
+func _on_interacted(target: Node) -> void:
+	if target is Npc:
+		var npc: Npc = target
+		if npc.dialogue_id == "professor_intro":
+			_talk_to_professor()
+		elif not npc.dialogue_id.is_empty():
+			_say(npc.npc_name, DataLoader.get_dialogue(npc.dialogue_id).get("lines", []))
+		else:
+			_say(npc.npc_name, ["¡Hola! Por aquí las criaturas se conectan por IP."])
+	elif target is Door:
+		_say("", [(target as Door).closed_message])
+
+
+func _say(speaker: String, lines: Array, on_done: Callable = Callable()) -> void:
+	_world.set_frozen(true)
+	_dialogue.show_lines(speaker, lines)
+	await _dialogue.finished
+	if _world != null and not _base_open():
+		_world.set_frozen(false)
+	if on_done.is_valid():
+		on_done.call()
+
+
+func _talk_to_professor() -> void:
+	var dlg: Dictionary = DataLoader.get_dialogue("professor_intro")
+	var first: bool = not bool(GameState.get_flag("intro_done", false))
+	_say(str(dlg.get("speaker", "Profesor")), dlg.get("lines", []), func() -> void:
+		if first:
+			GameState.set_flag("intro_done", true))
+
+
+# ---------- base ----------
+
+func _base_open() -> bool:
+	return _base != null and _base.visible
+
+
+func _on_door_entered(_door_id: String, opens_to: String) -> void:
+	if opens_to != "base":
+		return
+	_world.set_frozen(true)
+	GameState.player_pos = _world.player_door_front()
+	SaveManager.request_autosave()
+	if _base == null:
+		_base = BASE_SCENE.instantiate()
+		_base.exit_requested.connect(_leave_base)
+		_base.stats_requested.connect(func() -> void: _stats.open())
+		_base.save_menu_requested.connect(func() -> void: _save_menu.open_menu(0))
+		_ui_layer.add_child(_base)
+	_base.visible = true
+	_world.visible = false
+
+
+func _leave_base() -> void:
+	_base.visible = false
+	_world.visible = true
+	_world.spawn_player(_world.player_door_front(), Vector2i.DOWN)
+	_world.set_frozen(false)
+	SaveManager.request_autosave()
