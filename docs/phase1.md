@@ -169,13 +169,40 @@ Verificación manual y web:
 - La partida sobrevive a recargar la página (IndexedDB) y a exportar -> importar (archivo y código).
 - Exportación web probada servida por HTTP; nota en `docs/changelog.md`; `network-validator` sobre textos de feedback y datos de redes.
 
-## Dudas (decisiones de juego pendientes del usuario)
+## Decisiones provisionales (para probar; el usuario puede cambiarlas)
 
-1. **"Dejarla" / huida**: ¿la criatura huye y desaparece, o el encuentro puede repetirse? ¿Hay límite de intentos de IP por encuentro (hoy: ilimitados, solo errores sin coste)?
-2. **Feedback de error**: ¿se acepta el texto descriptivo de §5 (explica la causa de red en neutro) o se prefiere solo la reacción visual sin texto?
-3. **Estadística del acierto**: un OK, ¿suma a `ip_range` o a un tema nuevo (`ip_assignment`)? Hoy el esquema no tiene un tema genérico de acierto.
-4. **Salir de la base con red sin salida**: ¿el jugador puede salir sin equipo, o la puerta queda cerrada hasta arreglar la red? (§7 deja la regla abierta.)
-5. **Criatura capturada con equipo lleno**: ¿va directa al Servidor, o hay que elegir? Si la red no tiene salida, ¿puede capturarse igualmente?
-6. **Criatura bloqueada en el equipo**: ¿cuenta para el máximo de 6 y se puede llevar de ruta (no combate aún), o queda en la base hasta arreglarla?
-7. **Cuántos encuentros por zona/replay**: ¿las 4 especies son únicas (una sola vez) o se pueden capturar repetidas? Afecta a `data/zones` y al número de IPs usadas.
-8. **Profesor**: ¿entrega también inventario inicial (herramientas) o solo la red? Y ¿el Router ya está presente y operativo desde el inicio (supuesto actual: sí)?
+Valores numéricos en `data/balance.json`.
+
+1. **Huida**: 3 IP fallidas en un mismo encuentro → la criatura huye. "Dejarla" la deja ir. En ambos casos puede volver a aparecer.
+2. **Feedback**: reacción visual + texto corto y neutro de §5 (textos en `data/dialogues/capture_feedback.json`).
+3. **Acierto**: un OK suma en el tema nuevo `ip_assignment` ("Asignar IP").
+4. **Red sin salida**: el jugador puede salir de la base; las criaturas de esa red no.
+5. **Equipo lleno**: la criatura va al Servidor. Si el equipo está lleno y la red no tiene salida, no se puede capturar (aviso en el diálogo).
+6. **Bloqueada**: ocupa hueco del equipo (máx. 6) pero se queda en la base hasta arreglarla.
+7. **Especies**: repetibles.
+8. **Profesor**: solo entrega la red; el Router está operativo desde el inicio.
+
+Arte: **placeholders** (formas de color con la inicial) para criaturas, jugador y NPC hasta decidir el estilo.
+
+## 12. Contrato de API entre núcleo y escenas
+
+Para trabajar en paralelo. Los nombres son vinculantes; los detalles internos, libres.
+
+**`GameState`** (autoload)
+- Señales: `capture_resolved(result: String, uid: String, details: Dictionary)`, `creature_status_changed(uid)`, `network_changed(network_id)`, `network_exit_changed(network_id, has_exit)`, `team_changed`, `storage_changed`, `stats_changed(topic)`, `flag_changed(key)`.
+- `new_game(player_name: String)`; `player_name`, `player_pos: Vector2i`, `team: Array[String]` (uids), `storage: Array[String]`.
+- `attempt_capture(species_id, level, ip_text) -> Dictionary` → `{result, uid, message, fled}`. `result` en texto: `"OK"`, `"INVALID_FORMAT"`, `"OUT_OF_RANGE"`, `"NETWORK_ADDRESS"`, `"BROADCAST_ADDRESS"`, `"IP_CONFLICT"`, `"GATEWAY_CONFLICT"`, `"NO_SPACE"`, `"NOT_ALLOWED"`. `message`: texto neutro en español. `fled`: true si se agotaron los intentos.
+- `start_encounter(species_id, level)` / `end_encounter()`: reinicia el contador de intentos.
+- `can_capture_now() -> Dictionary` → `{ok, reason}` (hueco en equipo o Servidor accesible).
+- `reassign_ip(uid, ip_text) -> Dictionary` → `{result, message}`.
+- `get_creature(uid) -> Dictionary` → `{uid, species, name, level, ip, status ("ready"|"blocked"), reason, network_id}`.
+- `get_network_view(network_id := "home") -> Dictionary` → `{id, name, cidr, mask, gateway, has_exit, router_status ("ok"|"conflict"), devices: [get_creature...]}`.
+- `active_network_id() -> String`; `has_exit(network_id) -> bool`.
+- `move_to_storage(uid) -> bool`; `move_to_team(uid) -> bool` (false sin salida o equipo lleno).
+- `get_flag(key, default)`, `set_flag(key, value)`; `stats: Dictionary` `{topic: {attempts, correct, errors}}`.
+
+**`SaveManager`** (autoload): `has_save()`, `save_now()`, `load_game() -> bool`, `request_autosave()`, `export_code() -> String` (`NC1:`), `export_json() -> String`, `import_text(text) -> Dictionary` `{ok, reason, summary}` (no toca la partida), `confirm_import() -> bool`. Señales `saved`, `import_failed(reason)`, `import_ready(summary)`.
+
+**`EncounterRoller`** (`src/capture/encounter_roller.gd`, clase pura): `roll(zone: Dictionary, rng: RandomNumberGenerator) -> Dictionary` → `{}` o `{species, level}`.
+
+**`DataLoader`**: añade `get_zone(id)`, `get_dialogue(id)`, `get_feedback(result) -> String`.
