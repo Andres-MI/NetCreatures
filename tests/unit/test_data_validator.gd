@@ -23,7 +23,7 @@ func test_real_data_loads_without_errors() -> void:
 	assert_true(ok, "errores: %s" % str(loader.errors))
 	assert_eq(loader.errors.size(), 0)
 	assert_eq(loader.moves.size(), 4)
-	assert_eq(loader.creatures.size(), 2)
+	assert_eq(loader.creatures.size(), 4)
 	assert_eq(loader.networks.size(), 5)
 	assert_eq(loader.get_network("apipa")["failure_rate"], 0.5, "@balance resuelto")
 	assert_eq(int(loader.get_balance("damage.divisor")), 50)

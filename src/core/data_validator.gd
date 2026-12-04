@@ -243,9 +243,12 @@ static func validate_balance(d: Variant) -> PackedStringArray:
 			errs.append("%s > combat > team_max: debe ser >= 1." % f)
 	if r.get("capture") is Dictionary:
 		var cp: Dictionary = r["capture"]
-		_check_fields(cp, {"apipa_failure_rate": "num", "dhcp_reservation_failure_rate": "num"}, {}, f + " > capture", errs)
+		_check_fields(cp, {"apipa_failure_rate": "num", "dhcp_reservation_failure_rate": "num",
+			"max_attempts_per_encounter": "int"}, {}, f + " > capture", errs)
+		if is_int(cp.get("max_attempts_per_encounter")) and int(cp["max_attempts_per_encounter"]) < 1:
+			errs.append("%s > capture > max_attempts_per_encounter: debe ser >= 1." % f)
 		for k: String in cp:
-			if is_num(cp[k]) and (float(cp[k]) < 0.0 or float(cp[k]) > 1.0):
+			if k != "max_attempts_per_encounter" and is_num(cp[k]) and (float(cp[k]) < 0.0 or float(cp[k]) > 1.0):
 				errs.append("%s > capture > %s: debe estar entre 0 y 1." % [f, k])
 	return errs
 
@@ -627,4 +630,78 @@ static func _validate_simple_list(d: Variant, f: String, key: String, extra: Arr
 		req[x] = "nestr"
 	for o: Dictionary in _check_ids(d[key], f, errs):
 		_check_fields(o, req, {}, _idstr(o, f), errs)
+	return errs
+
+
+# ---------- zones / dialogues / feedback ----------
+
+## `file` is only used in messages (e.g. "zones/pueblo_bus.json").
+static func validate_zones(d: Variant, file: String, species_ids: Array) -> PackedStringArray:
+	var errs := PackedStringArray()
+	if not _check_root(d, file, errs):
+		return errs
+	_check_fields(d, {"zones": "arr"}, {"schema": "int"}, file, errs)
+	if not (d["zones"] is Array):
+		return errs
+	var seen: Dictionary = {}
+	var i: int = 0
+	for it: Variant in d["zones"]:
+		var w: String = "%s[%d]" % [file, i]
+		i += 1
+		if not (it is Dictionary):
+			errs.append("%s: debe ser un objeto." % w)
+			continue
+		var z: Dictionary = it
+		if not _is_id(z.get("zone_id")):
+			errs.append("%s: 'zone_id' ausente o no es snake_case." % w)
+		else:
+			w = "%s > %s" % [file, z["zone_id"]]
+			if seen.has(z["zone_id"]):
+				errs.append("%s: zone_id duplicado." % w)
+			seen[z["zone_id"]] = true
+		_check_fields(z, {"zone_id": "str", "encounter_rate": "num", "entries": "arr"}, {"environment": "obj"}, w, errs)
+		if is_num(z.get("encounter_rate")) and (float(z["encounter_rate"]) < 0.0 or float(z["encounter_rate"]) > 1.0):
+			errs.append("%s > encounter_rate: debe estar entre 0 y 1." % w)
+		if z.get("entries") is Array:
+			if (z["entries"] as Array).is_empty():
+				errs.append("%s > entries: no puede estar vacío." % w)
+			for e: Variant in z["entries"]:
+				if not (e is Dictionary):
+					errs.append("%s > entries: cada entrada debe ser un objeto." % w)
+					continue
+				_check_fields(e, {"species": "str", "weight": "num"}, {}, w + " > entries", errs)
+				if typeof(e.get("species")) == TYPE_STRING and not species_ids.has(e["species"]):
+					errs.append("%s > entries: la especie '%s' no existe en creatures.json." % [w, e["species"]])
+				if is_num(e.get("weight")) and float(e["weight"]) <= 0.0:
+					errs.append("%s > entries > weight: debe ser > 0." % w)
+	return errs
+
+
+static func validate_dialogue(d: Variant, file: String) -> PackedStringArray:
+	var errs := PackedStringArray()
+	if not _check_root(d, file, errs):
+		return errs
+	_check_fields(d, {"id": "str", "lines": "arr"}, {"schema": "int", "speaker": "str"}, file, errs)
+	if d.get("id") is String and not _is_id(d["id"]):
+		errs.append("%s > id: no es snake_case." % file)
+	if d.get("lines") is Array:
+		if (d["lines"] as Array).is_empty():
+			errs.append("%s > lines: no puede estar vacío." % file)
+		for l: Variant in d["lines"]:
+			if not _nonempty_str(l):
+				errs.append("%s > lines: cada línea debe ser un texto no vacío." % file)
+	return errs
+
+
+static func validate_feedback(d: Variant, required_keys: Array) -> PackedStringArray:
+	var f: String = "dialogues/capture_feedback.json"
+	var errs := PackedStringArray()
+	if not _check_root(d, f, errs):
+		return errs
+	_check_fields(d, {"feedback": "obj"}, {"schema": "int"}, f, errs)
+	if d.get("feedback") is Dictionary:
+		var fb: Dictionary = d["feedback"]
+		for k: String in required_keys:
+			if not _nonempty_str(fb.get(k)):
+				errs.append("%s > feedback: falta el texto de '%s'." % [f, k])
 	return errs

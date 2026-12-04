@@ -1,0 +1,10 @@
+{"schema": 1,
+ "id": "professor_intro",
+ "speaker": "Profesor",
+ "lines": [
+  "¡Bienvenido a Pueblo Bus! Aquí las criaturas viven sin conexión hasta que alguien las conecta a una red.",
+  "Te entrego tu red: 192.168.1.0/24. Su máscara es 255.255.255.0, que se escribe /24: los tres primeros octetos identifican la red.",
+  "En tu casa ya está instalado el Router, con la dirección 192.168.1.1. Es la puerta de enlace: la salida de tu red hacia fuera.",
+  "Cada criatura necesita una IP propia dentro de la red. Las direcciones utilizables van de la .2 a la .254.",
+  "La primera y la última de la red no son para equipos, y la .1 ya tiene dueño. Si dos equipos comparten IP, ninguno funciona bien.",
+  "Cuando una criatura salvaje aparezca en la hierba alta, elige su IP y pulsa Conectar. ¡Suerte!"]}

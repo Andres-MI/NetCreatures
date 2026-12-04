@@ -269,6 +269,15 @@ Derivado, no se guarda: una red "sin salida" = `router.present == false` o hay u
   5. Mostrar resumen (nombre, insignias, nº de criaturas) y pedir confirmación; solo entonces sustituir. Conservar una copia de seguridad de la partida anterior hasta confirmar.
 - El código no es seguro contra manipulación (el alumno puede editarlo); las estadísticas son orientativas, no una evaluación fiable.
 
+## 7. Fase 1: zonas, diálogos y textos de captura
+
+- `data/zones/*.json` (uno o varios archivos): `{"schema":1,"zones":[{"zone_id":"west","encounter_rate":0.15,"entries":[{"species":"cablisk","weight":4}],"environment":{...}?}]}`. `encounter_rate` 0–1 por paso en hierba; `weight` > 0; `species` debe existir; `zone_id` único entre archivos. `DataLoader.get_zone(id)`.
+- `data/dialogues/<id>.json`: `{"schema":1,"id":"<nombre del archivo>","speaker":"...","lines":["..."]}`. `DataLoader.get_dialogue(id)`.
+- `data/dialogues/capture_feedback.json`: `{"schema":1,"feedback":{"OK":...,"INVALID_FORMAT":...,"OUT_OF_RANGE":...,"NETWORK_ADDRESS":...,"BROADCAST_ADDRESS":...,"IP_CONFLICT":...,"GATEWAY_CONFLICT":...,"NO_SPACE":...,"NOT_ALLOWED":...,"fled":...}}` (todas obligatorias). `DataLoader.get_feedback(code)`.
+- `balance.capture.max_attempts_per_encounter` (int ≥ 1): intentos de IP fallidos antes de que la criatura huya.
+- Sprites: `sprite.front`/`icon` se resuelven a `res://assets/art/placeholder/creatures/<clave>.png` (`DataLoader.get_sprite_path`); si falta el archivo solo hay un aviso.
+- Guardado: cada red lleva `"source"` (id de `capture_networks.json`, p. ej. `class_c`) además de su `id` interno (`home`). `devices` solo contiene criaturas `ready`; las bloqueadas van en `pending` (con `ip_attempt` y `blocked_reason`) y el conflicto se reconstruye al cargar. Códigos de rechazo de importación: `too_large`, `decompress_too_large`, `bad_code`, `invalid_json`, `not_object`, `version_invalid`, `version_newer`, `structure`, `unknown_species`, `unknown_move`, `unknown_network`, `unknown_uid`, `bad_ip`, `no_data`.
+
 ## Dudas (histórico)
 
 Todas resueltas: ver "Decisiones confirmadas" más abajo.
