@@ -11,7 +11,7 @@ var cell: Vector2i = Vector2i.ZERO
 
 func place_at(c: Vector2i) -> void:
 	cell = c
-	position = Vector2(c.x * 48, c.y * 48)
+	position = Vector2(c.x * 16, c.y * 16)
 
 
 func is_enterable() -> bool:

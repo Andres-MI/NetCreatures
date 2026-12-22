@@ -1,12 +1,12 @@
 class_name Player
 extends CharacterBody2D
-## Grid-based player (48 px cells). Moves cell by cell with a Tween.
+## Grid-based player (16 px cells (world node is scaled x3)). Moves cell by cell with a Tween.
 ## Knows nothing about rules: asks `blocked_check`/`interact_lookup` (set by the world).
 
 signal step_finished(cell: Vector2i)
 signal interacted(target: Node)
 
-const CELL: int = 48
+const CELL: int = 16
 const SHEET: String = "res://assets/art/placeholder/characters/player.png"
 
 @export var step_time: float = 0.16
@@ -23,7 +23,7 @@ var _moving: bool = false
 
 func _ready() -> void:
 	_sprite.sprite_frames = CharacterFrames.build(load(SHEET) as Texture2D)
-	_sprite.offset = Vector2(0, -24)
+	_sprite.offset = Vector2(0, -12)
 	_sprite.play("idle_down")
 
 

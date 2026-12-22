@@ -49,6 +49,13 @@ Descartados: soundfonts de GBA/DS (casi todos extraídos de juegos comerciales).
 
 ## Arte propio
 
-- `assets/art/tiles/roofs.png` (`tools/sprites/roofs.py`): tejados propios; el pack no trae tejados. Las fachadas, puertas y ventanas son tiles de CreativaStudio sin modificar.
+- `assets/art/tiles/roofs.png` (`tools/sprites/roofs.py`): tejados propios del diseño anterior con CreativaStudio; el pueblo ya no los usa.
+
+## Tilesets del pueblo: Tuxemon (en uso)
+
+- `assets/tilesets/tuxemon/` (`core_buildings`, `core_outdoor`, `core_outdoor_nature`, `core_outdoor_water`, `core_city_and_country`): tilesets 16x16 del proyecto Tuxemon, https://github.com/Tuxemon/Tuxemon (commit en `assets/tilesets/tuxemon/SOURCE_COMMIT.txt`).
+- Licencia: **CC-BY-SA 4.0**. Autores por sección en `assets/tilesets/tuxemon/ATTRIBUTIONS.md` ("Core Outdoor", "Core Outdoor Nature", "Core Outdoor Water", "Core Buildings", "Core City and Country").
+- Se usan sin modificar (solo se cargan como atlas en tiempo de ejecución, escalados x3). La condición ShareAlike afecta a las versiones modificadas de esos tiles: cualquier modificación debe publicarse con CC-BY-SA 4.0.
+- Los packs de CreativaStudio siguen en el repositorio pero el pueblo ya no los carga.
 
 Generado por código en `assets/art/` (licencia del proyecto): criaturas, jugador y 4-5 NPC (estilo RPG clásico de criaturas, paleta del pack), tejados simples recoloreados (si el pack no trae), hierba alta, equipos de red, iconos e interfaz.

@@ -12,13 +12,13 @@ var cell: Vector2i = Vector2i.ZERO
 
 func _ready() -> void:
 	_sprite.sprite_frames = CharacterFrames.build(load(sheet) as Texture2D)
-	_sprite.offset = Vector2(0, -24)
+	_sprite.offset = Vector2(0, -12)
 	_sprite.play("idle_down")
 
 
 func place_at(c: Vector2i) -> void:
 	cell = c
-	position = Vector2(c.x * 48 + 24.0, (c.y + 1) * 48)
+	position = Vector2(c.x * 16 + 8.0, (c.y + 1) * 16)
 
 
 func face_towards(d: Vector2i) -> void:

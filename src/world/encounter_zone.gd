@@ -9,9 +9,9 @@ signal step_in_zone(zone_id: String)
 
 
 func _ready() -> void:
-	position = Vector2(cells.position * 48)
+	position = Vector2(cells.position * 16)
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2(cells.size * 48)
+	shape.size = Vector2(cells.size * 16)
 	var cs: CollisionShape2D = $CollisionShape2D
 	cs.shape = shape
 	cs.position = shape.size / 2.0

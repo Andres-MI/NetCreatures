@@ -2,7 +2,7 @@
 
 Generates into assets/art/placeholder/:
   creatures/<id>_front.png (64x64), <id>_icon.png (24x24)
-  characters/<name>.png    (96x192: 3 walk frames x 4 rows down/left/right/up, 32x48 each)
+  characters/<name>.png    (48x96: 3 walk frames x 4 rows down/left/right/up, 16x24 each; drawn for 16 px tiles scaled x3)
   grass_tall.png (48x48), door.png (48x48)
 Run: python3 tools/sprites/placeholders.py
 """
@@ -43,35 +43,43 @@ def creature(cid: str, tname: str) -> None:
 
 
 def character(name: str, body: tuple, hair: tuple) -> None:
-    sheet = Image.new("RGBA", (96, 192), (0, 0, 0, 0))
-    skin = (248, 190, 148, 255)
+    """16x24 pixel-art frames (3 walk frames x 4 rows down/left/right/up), drawn on a 16 px grid."""
+    sheet = Image.new("RGBA", (48, 96), (0, 0, 0, 0))
+    skin = (248, 200, 160, 255)
+    pants = (60, 64, 92, 255)
+    shoe = (40, 36, 48, 255)
     for row in range(4):  # down, left, right, up
         for frame in range(3):
-            x0, y0 = frame * 32, row * 48
+            x0, y0 = frame * 16, row * 24
             d = ImageDraw.Draw(sheet)
-            step = (0, -2, 0)[frame] if frame != 2 else 0
-            bob = 1 if frame == 1 else 0
-            lx = (-2, 0, 2)[frame]
-            d.ellipse((x0 + 7, y0 + 42, x0 + 25, y0 + 47), fill=(0, 0, 0, 70))
-            # legs
-            d.rectangle((x0 + 10 + lx // 2, y0 + 34, x0 + 15 + lx // 2, y0 + 43), fill=(60, 64, 92, 255), outline=OUTLINE)
-            d.rectangle((x0 + 17 - lx // 2, y0 + 34, x0 + 22 - lx // 2, y0 + 43), fill=(60, 64, 92, 255), outline=OUTLINE)
-            # body
-            d.rounded_rectangle((x0 + 7, y0 + 18 - bob, x0 + 25, y0 + 36 - bob), radius=4, fill=body, outline=OUTLINE)
+            bob = 1 if frame != 1 else 0
+            d.ellipse((x0 + 3, y0 + 20, x0 + 12, y0 + 23), fill=(0, 0, 0, 60))
+            # legs (alternate step)
+            l1 = y0 + 18 + (1 if frame == 0 else 0)
+            l2 = y0 + 18 + (1 if frame == 2 else 0)
+            d.rectangle((x0 + 5, l1, x0 + 7, y0 + 21), fill=pants)
+            d.rectangle((x0 + 8, l2, x0 + 10, y0 + 21), fill=pants)
+            d.rectangle((x0 + 5, y0 + 21, x0 + 7, y0 + 21), fill=shoe)
+            d.rectangle((x0 + 8, y0 + 21, x0 + 10, y0 + 21), fill=shoe)
+            # torso + arms
+            d.rectangle((x0 + 4, y0 + 11 + bob, x0 + 11, y0 + 18), fill=body, outline=OUTLINE)
+            d.rectangle((x0 + 3, y0 + 12 + bob, x0 + 3, y0 + 16), fill=body)
+            d.rectangle((x0 + 12, y0 + 12 + bob, x0 + 12, y0 + 16), fill=body)
             # head
-            d.ellipse((x0 + 8, y0 + 3 - bob, x0 + 24, y0 + 21 - bob), fill=skin, outline=OUTLINE)
+            d.rectangle((x0 + 4, y0 + 2 + bob, x0 + 11, y0 + 10 + bob), fill=skin, outline=OUTLINE)
             if row == 3:  # up: hair covers the head
-                d.pieslice((x0 + 8, y0 + 3 - bob, x0 + 24, y0 + 21 - bob), 0, 360, fill=hair, outline=OUTLINE)
+                d.rectangle((x0 + 4, y0 + 2 + bob, x0 + 11, y0 + 10 + bob), fill=hair, outline=OUTLINE)
             else:
-                d.pieslice((x0 + 8, y0 + 3 - bob, x0 + 24, y0 + 21 - bob), 180, 360, fill=hair, outline=OUTLINE)
-            # direction marker: eyes
-            ey = y0 + 13 - bob
-            if row == 0:
-                d.point([(x0 + 12, ey), (x0 + 13, ey), (x0 + 19, ey), (x0 + 20, ey)], fill=OUTLINE)
-            elif row == 1:
-                d.rectangle((x0 + 10, ey - 1, x0 + 11, ey + 1), fill=OUTLINE)
-            elif row == 2:
-                d.rectangle((x0 + 21, ey - 1, x0 + 22, ey + 1), fill=OUTLINE)
+                d.rectangle((x0 + 4, y0 + 2 + bob, x0 + 11, y0 + 5 + bob), fill=hair, outline=OUTLINE)
+                ey = y0 + 7 + bob
+                if row == 0:
+                    d.point([(x0 + 6, ey), (x0 + 9, ey)], fill=OUTLINE)
+                elif row == 1:
+                    d.point([(x0 + 5, ey)], fill=OUTLINE)
+                    d.rectangle((x0 + 8, y0 + 3 + bob, x0 + 11, y0 + 6 + bob), fill=hair)
+                else:
+                    d.point([(x0 + 10, ey)], fill=OUTLINE)
+                    d.rectangle((x0 + 4, y0 + 3 + bob, x0 + 7, y0 + 6 + bob), fill=hair)
     sheet.save(OUT / "characters" / f"{name}.png")
 
 

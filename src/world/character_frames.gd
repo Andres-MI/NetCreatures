@@ -1,7 +1,7 @@
 class_name CharacterFrames
 extends RefCounted
 ## Builds SpriteFrames from a placeholder character sheet:
-## 3 columns (walk frames) x 4 rows (down, left, right, up), 32x48 each.
+## 3 columns (walk frames) x 4 rows (down, left, right, up), 16x24 each.
 
 const DIRS: Array[String] = ["down", "left", "right", "up"]
 const WALK_ORDER: Array[int] = [0, 1, 2, 1]
@@ -26,7 +26,7 @@ static func build(sheet: Texture2D) -> SpriteFrames:
 static func _frame(sheet: Texture2D, col: int, row: int) -> AtlasTexture:
 	var at := AtlasTexture.new()
 	at.atlas = sheet
-	at.region = Rect2(col * 32, row * 48, 32, 48)
+	at.region = Rect2(col * 16, row * 24, 16, 24)
 	return at
 
 

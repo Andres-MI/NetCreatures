@@ -16,3 +16,5 @@
 - Pueblo Bus con tiles de CreativaStudio sin modificar, jugador por rejilla, profesor y NPC, hierba alta, diálogo de captura, pantalla de la base, estadísticas y menú de guardado.
 - Arte provisional (placeholders) para criaturas y personajes.
 - Probado en web: captura, recarga de página y continuar.
+
+- Pueblo Bus rehecho con los tilesets 16x16 de Tuxemon (CC-BY-SA 4.0) escalados x3; personajes placeholder de 16x24.
