@@ -228,11 +228,11 @@ func _build_zones() -> void:
 
 
 func _build_npcs() -> void:
-	professor = _add_npc(Vector2i(22, 10), "professor_intro", "Profesor", "res://assets/art/placeholder/characters/professor.png")
+	professor = _add_npc(Vector2i(22, 10), "professor_intro", "Profesor", "res://assets/art/characters/professor.png")
 	professor.face_towards(Vector2i.LEFT)
-	var a: Npc = _add_npc(Vector2i(34, 11), "", "Vecina", "res://assets/art/placeholder/characters/npc_a.png")
+	var a: Npc = _add_npc(Vector2i(34, 11), "", "Vecina", "res://assets/art/characters/npc_a.png")
 	a.face_towards(Vector2i.UP)
-	var b: Npc = _add_npc(Vector2i(46, 10), "", "Vecino", "res://assets/art/placeholder/characters/npc_b.png")
+	var b: Npc = _add_npc(Vector2i(46, 10), "", "Vecino", "res://assets/art/characters/npc_b.png")
 	b.face_towards(Vector2i.DOWN)
 
 

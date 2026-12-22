@@ -12,7 +12,7 @@ func after_all() -> void:
 	GameState.reset()
 
 
-func _cap(ip: String, species: String = "cablisk") -> Dictionary:
+func _cap(ip: String, species: String = "cablorm") -> Dictionary:
 	return GameState.attempt_capture(species, 3, ip)
 
 
@@ -36,14 +36,14 @@ func test_capture_ok() -> void:
 	var c: Dictionary = GameState.get_creature("c_0001")
 	assert_eq(c["status"], "ready")
 	assert_eq(c["ip"], "192.168.1.10")
-	assert_eq(c["name"], "Cablisk")
+	assert_eq(c["name"], "Cablorm")
 	assert_eq(c["network_id"], "home")
 
 
 func test_error_codes_do_not_change_state() -> void:
 	var cases: Dictionary = {"abc": "INVALID_FORMAT", "10.0.0.5": "OUT_OF_RANGE", "192.168.1.0": "NETWORK_ADDRESS", "192.168.1.255": "BROADCAST_ADDRESS"}
 	for ip: String in cases:
-		GameState.start_encounter("cablisk", 3)
+		GameState.start_encounter("cablorm", 3)
 		var r: Dictionary = _cap(ip)
 		assert_eq(r["result"], cases[ip], ip)
 		assert_eq(r["uid"], "")
@@ -54,7 +54,7 @@ func test_error_codes_do_not_change_state() -> void:
 
 
 func test_flee_after_max_attempts() -> void:
-	GameState.start_encounter("cablisk", 3)
+	GameState.start_encounter("cablorm", 3)
 	var max_a: int = int(DataLoader.get_balance("capture.max_attempts_per_encounter"))
 	for i: int in max_a - 1:
 		assert_false(_cap("x")["fled"])
@@ -62,13 +62,13 @@ func test_flee_after_max_attempts() -> void:
 	assert_true(r["fled"])
 	assert_eq(r["message"], DataLoader.get_feedback("fled"))
 	# a new encounter restarts the counter
-	GameState.start_encounter("cablisk", 3)
+	GameState.start_encounter("cablorm", 3)
 	assert_false(_cap("x")["fled"])
 
 
 func test_ip_conflict_blocks_both_and_reassign_unblocks_both() -> void:
 	_cap("192.168.1.10")
-	var r: Dictionary = _cap("192.168.1.10", "wyfox")
+	var r: Dictionary = _cap("192.168.1.10", "wavolt")
 	assert_eq(r["result"], "IP_CONFLICT")
 	for uid: String in ["c_0001", "c_0002"]:
 		var c: Dictionary = GameState.get_creature(uid)
@@ -86,7 +86,7 @@ func test_ip_conflict_blocks_both_and_reassign_unblocks_both() -> void:
 
 func test_reassign_owner_also_unblocks_both() -> void:
 	_cap("192.168.1.10")
-	_cap("192.168.1.10", "wyfox")
+	_cap("192.168.1.10", "wavolt")
 	assert_eq(GameState.reassign_ip("c_0001", "192.168.1.20")["result"], "OK")
 	assert_eq(GameState.get_creature("c_0001")["status"], "ready")
 	assert_eq(GameState.get_creature("c_0002")["status"], "ready")
@@ -95,7 +95,7 @@ func test_reassign_owner_also_unblocks_both() -> void:
 
 func test_reassign_to_same_conflicting_ip_stays_blocked() -> void:
 	_cap("192.168.1.10")
-	_cap("192.168.1.10", "wyfox")
+	_cap("192.168.1.10", "wavolt")
 	assert_eq(GameState.reassign_ip("c_0001", "192.168.1.10")["result"], "IP_CONFLICT")
 	assert_eq(GameState.get_creature("c_0001")["status"], "blocked")
 	assert_eq(GameState.get_creature("c_0002")["status"], "blocked")
@@ -103,7 +103,7 @@ func test_reassign_to_same_conflicting_ip_stays_blocked() -> void:
 
 func test_reassign_bad_ip_keeps_blocked() -> void:
 	_cap("192.168.1.10")
-	_cap("192.168.1.10", "wyfox")
+	_cap("192.168.1.10", "wavolt")
 	assert_eq(GameState.reassign_ip("c_0002", "192.168.1.300")["result"], "INVALID_FORMAT")
 	assert_eq(GameState.get_creature("c_0002")["status"], "blocked")
 
@@ -139,7 +139,7 @@ func test_full_team_sends_to_storage() -> void:
 
 func test_no_exit_blocks_transfers_and_full_team_blocks_capture() -> void:
 	_cap("192.168.1.10")
-	_cap("192.168.1.1", "wyfox")  # gateway conflict: no exit
+	_cap("192.168.1.1", "wavolt")  # gateway conflict: no exit
 	assert_false(GameState.move_to_storage("c_0001"))
 	assert_true(GameState.team.has("c_0001"))
 	for i: int in GameState.team_max() - 2:
@@ -203,16 +203,16 @@ func test_stats_per_result() -> void:
 		"192.168.1.255": "network_broadcast",
 	}
 	for ip: String in expect:
-		GameState.start_encounter("cablisk", 3)
+		GameState.start_encounter("cablorm", 3)
 		_cap(ip)
 	assert_eq(_stat("ip_format"), {"attempts": 1, "correct": 0, "errors": 1})
 	assert_eq(_stat("ip_range"), {"attempts": 1, "correct": 0, "errors": 1})
 	assert_eq(_stat("network_broadcast"), {"attempts": 2, "correct": 0, "errors": 2})
 	_cap("192.168.1.10")
 	assert_eq(_stat("ip_assignment"), {"attempts": 1, "correct": 1, "errors": 0})
-	_cap("192.168.1.10", "wyfox")
+	_cap("192.168.1.10", "wavolt")
 	assert_eq(_stat("ip_conflict"), {"attempts": 1, "correct": 0, "errors": 1})
-	_cap("192.168.1.1", "portoise")
+	_cap("192.168.1.1", "framix")
 	assert_eq(_stat("gateway_conflict"), {"attempts": 1, "correct": 0, "errors": 1})
 	for t: String in GameState.stats:
 		var s: Dictionary = GameState.stats[t]
@@ -221,10 +221,10 @@ func test_stats_per_result() -> void:
 
 func test_stats_resolving_blocks_count_as_correct_on_their_topic() -> void:
 	_cap("192.168.1.10")
-	_cap("192.168.1.10", "wyfox")
+	_cap("192.168.1.10", "wavolt")
 	GameState.reassign_ip("c_0002", "192.168.1.11")
 	assert_eq(_stat("ip_conflict"), {"attempts": 2, "correct": 1, "errors": 1})
-	var g: String = _cap("192.168.1.1", "portoise")["uid"]
+	var g: String = _cap("192.168.1.1", "framix")["uid"]
 	GameState.reassign_ip(g, "192.168.1.1")
 	GameState.reassign_ip(g, "192.168.1.12")
 	assert_eq(_stat("gateway_conflict"), {"attempts": 3, "correct": 1, "errors": 2})
@@ -236,7 +236,7 @@ func test_stats_resolving_blocks_count_as_correct_on_their_topic() -> void:
 func test_network_view_orders_ready_by_ip_then_blocked() -> void:
 	_cap("192.168.1.30")
 	_cap("192.168.1.9")
-	_cap("192.168.1.30", "wyfox")
+	_cap("192.168.1.30", "wavolt")
 	var ips: Array = []
 	for dev: Dictionary in GameState.get_network_view()["devices"]:
 		ips.append([dev["status"], dev["ip"]])
@@ -247,9 +247,9 @@ func test_network_view_orders_ready_by_ip_then_blocked() -> void:
 
 func test_serialization_roundtrip_with_conflicts() -> void:
 	_cap("192.168.1.10")
-	_cap("192.168.1.10", "wyfox")
-	_cap("192.168.1.1", "portoise")
-	_cap("192.168.1.40", "routowl")
+	_cap("192.168.1.10", "wavolt")
+	_cap("192.168.1.1", "framix")
+	_cap("192.168.1.40", "routron")
 	GameState.set_flag("intro_done", true)
 	var d: Dictionary = JSON.parse_string(JSON.stringify(GameState.to_dict()))
 	var before: Dictionary = GameState.to_dict()

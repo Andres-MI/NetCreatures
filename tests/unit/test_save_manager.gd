@@ -11,10 +11,10 @@ func before_each() -> void:
 	add_child_autofree(sm)
 	_clean()
 	GameState.new_game("Ana")
-	GameState.attempt_capture("cablisk", 3, "192.168.1.10")
-	GameState.attempt_capture("wyfox", 4, "192.168.1.10")      # conflict
-	GameState.attempt_capture("portoise", 5, "192.168.1.1")   # gateway
-	GameState.attempt_capture("routowl", 6, "192.168.1.40")
+	GameState.attempt_capture("cablorm", 3, "192.168.1.10")
+	GameState.attempt_capture("wavolt", 4, "192.168.1.10")      # conflict
+	GameState.attempt_capture("framix", 5, "192.168.1.1")   # gateway
+	GameState.attempt_capture("routron", 6, "192.168.1.40")
 	GameState.set_flag("intro_done", true)
 	GameState.badges.append("physical_badge")
 

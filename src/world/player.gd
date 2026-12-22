@@ -7,7 +7,7 @@ signal step_finished(cell: Vector2i)
 signal interacted(target: Node)
 
 const CELL: int = 16
-const SHEET: String = "res://assets/art/placeholder/characters/player.png"
+const SHEET: String = "res://assets/art/characters/player.png"
 
 @export var step_time: float = 0.16
 
@@ -23,7 +23,7 @@ var _moving: bool = false
 
 func _ready() -> void:
 	_sprite.sprite_frames = CharacterFrames.build(load(SHEET) as Texture2D)
-	_sprite.offset = Vector2(0, -12)
+	_sprite.offset = Vector2(0, -16)
 	_sprite.play("idle_down")
 
 

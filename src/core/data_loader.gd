@@ -3,7 +3,7 @@ extends Node
 ## Validation logic lives in DataValidator; this node only reads files and stores the data.
 
 const DATA_DIR: String = "res://data/"
-const SPRITE_DIR: String = "res://assets/art/placeholder/creatures/"
+const SPRITE_DIR: String = "res://assets/art/creatures/"
 ## Result codes whose feedback text must exist in capture_feedback.json.
 const FEEDBACK_KEYS: Array[String] = ["OK", "INVALID_FORMAT", "OUT_OF_RANGE", "NETWORK_ADDRESS",
 	"BROADCAST_ADDRESS", "IP_CONFLICT", "GATEWAY_CONFLICT", "NO_SPACE", "NOT_ALLOWED", "fled"]

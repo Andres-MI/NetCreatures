@@ -4,7 +4,7 @@ extends Node2D
 
 @export var dialogue_id: String = ""
 @export var npc_name: String = ""
-@export var sheet: String = "res://assets/art/placeholder/characters/professor.png"
+@export var sheet: String = "res://assets/art/characters/professor.png"
 
 var cell: Vector2i = Vector2i.ZERO
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -12,7 +12,7 @@ var cell: Vector2i = Vector2i.ZERO
 
 func _ready() -> void:
 	_sprite.sprite_frames = CharacterFrames.build(load(sheet) as Texture2D)
-	_sprite.offset = Vector2(0, -12)
+	_sprite.offset = Vector2(0, -16)
 	_sprite.play("idle_down")
 
 

@@ -18,3 +18,4 @@
 - Probado en web: captura, recarga de página y continuar.
 
 - Pueblo Bus rehecho con los tilesets 16x16 de Tuxemon (CC-BY-SA 4.0) escalados x3; personajes placeholder de 16x24.
+- Criaturas de la Región 1 y personajes con sprites de Tuxemon: Cablorm, Wavolt, Framix y Routron (antes Cablisk, Wyfox, Portoise y Routowl).

@@ -59,3 +59,20 @@ Descartados: soundfonts de GBA/DS (casi todos extraídos de juegos comerciales).
 - Los packs de CreativaStudio siguen en el repositorio pero el pueblo ya no los carga.
 
 Generado por código en `assets/art/` (licencia del proyecto): criaturas, jugador y 4-5 NPC (estilo RPG clásico de criaturas, paleta del pack), tejados simples recoloreados (si el pack no trae), hierba alta, equipos de red, iconos e interfaz.
+
+## Criaturas y personajes de Tuxemon (en uso)
+
+Fuente: [github.com/Tuxemon/Tuxemon](https://github.com/Tuxemon/Tuxemon) (commit en `assets/tilesets/tuxemon/SOURCE_COMMIT.txt`). Importados con `tools/sprites/import_tuxemon.py` (solo recorte, sin redibujar). Los recortes son obras derivadas: se comparten con la misma licencia.
+
+| Nuestro nombre | Original | Autor | Licencia |
+|---|---|---|---|
+| Cablorm | Tumbleworm | tamashihoshi | CC-BY-SA 4.0 |
+| Wavolt | Arthrobolt | josepharaoh99 | CC-BY-SA 4.0 |
+| Framix | Bolt (Nut & Bolt) | TacoBot | Dominio público (CC0) |
+| Routron | Hydrone | josepharaoh99 | CC-BY-SA 4.0 |
+| Jugador | Player Sprite (adventurer) | Mike Bramson | CC-BY-SA 4.0 |
+| Profesor | Professor Sprite | Kurt Stine | CC-BY-SA 4.0 |
+| Vecina | Girl 1 Sprite (girl1) | ver `ATTRIBUTIONS.md` de Tuxemon | CC-BY-SA 4.0 |
+| Vecino | Tuxemart Employee (shopassistant) | ver `ATTRIBUTIONS.md` de Tuxemon | CC-BY-SA 4.0 |
+
+Pendiente antes de publicar: pantalla de créditos en el juego con estos autores.
