@@ -20,7 +20,7 @@
    "wild_levels":[3,6],
    "capture_requirement":{"kind":"class","min_class":"C"},
    "sprite":{"front":"framix_front","icon":"framix_icon"},
-   "description":"Lee la dirección MAC de cada trama y la envía solo por el puerto correcto, como un switch."},
+   "description":"Lee la dirección MAC de cada trama y, si ya sabe dónde está el destino, la envía solo por ese puerto, como un switch."},
   {"id":"routron","name":"Routron","types":["network"],"region":1,"rare":false,
    "base_stats":{"hp":45,"atk":40,"def":50,"spd":35},
    "learnset":[{"level":1,"move":"icmp"},{"level":1,"move":"utp"},{"level":8,"move":"tcp"}],
