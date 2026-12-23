@@ -8,6 +8,11 @@ const SPRITE_DIR: String = "res://assets/art/creatures/"
 const FEEDBACK_KEYS: Array[String] = ["OK", "INVALID_FORMAT", "OUT_OF_RANGE", "NETWORK_ADDRESS",
 	"BROADCAST_ADDRESS", "IP_CONFLICT", "GATEWAY_CONFLICT", "NO_SPACE", "NOT_ALLOWED", "fled"]
 
+## Battle engine events that need a Spanish text in battle_text.json.
+const BATTLE_TEXT_KEYS: Array[String] = ["start", "use", "charge", "release", "pass", "miss", "miss_interference",
+	"note", "hit", "shielded", "effective", "not_effective", "reveal_type", "reveal_hp", "stage_up", "stage_down",
+	"stage_limit", "shield", "boost", "down", "draw", "win", "lose"]
+
 ## Validation/loading errors (Spanish). Empty when everything is valid.
 var errors: PackedStringArray = []
 
@@ -21,6 +26,7 @@ var badges: Dictionary = {}
 var topics: Dictionary = {}
 var zones: Dictionary = {}          # zone_id -> zone dict
 var dialogues: Dictionary = {}      # dialogue id -> dialogue dict
+var battle_text: Dictionary = {}    # {"text": {event key -> Spanish text}, "stats": {stat -> name}}
 var feedback: Dictionary = {}       # result code -> Spanish text
 
 
@@ -42,6 +48,7 @@ func load_all() -> bool:
 	zones.clear()
 	dialogues.clear()
 	feedback.clear()
+	battle_text.clear()
 
 	var raw_types: Variant = _read_json("type_chart.json")
 	var raw_balance: Variant = _read_json("balance.json")
@@ -105,8 +112,12 @@ func load_all() -> bool:
 		errors.append_array(efb)
 		if efb.is_empty():
 			new_feedback = raw_fb["feedback"]
+	var raw_bt: Variant = _read_json("battle_text.json")
+	if raw_bt != null:
+		errors.append_array(DataValidator.validate_battle_text(raw_bt, BATTLE_TEXT_KEYS))
 
 	if errors.is_empty():
+		battle_text = raw_bt
 		zones = new_zones
 		dialogues = new_dialogues
 		feedback = new_feedback
@@ -165,7 +176,7 @@ func _list_json(sub: String) -> PackedStringArray:
 
 func _warn_missing_sprites() -> void:
 	for id: String in creatures:
-		for kind: String in ["front", "icon"]:
+		for kind: String in ["front", "back", "icon"]:
 			var path: String = get_sprite_path(id, kind)
 			if not path.is_empty() and not ResourceLoader.exists(path) and not FileAccess.file_exists(path):
 				push_warning("[DataLoader] falta el sprite %s de '%s': %s" % [kind, id, path])
@@ -195,7 +206,7 @@ func get_feedback(result: String) -> String:
 	return str(feedback.get(result, ""))
 
 
-## Placeholder sprite path of a species ("front" or "icon"); "" if the species has no such key.
+## Placeholder sprite path of a species ("front", "back" or "icon"); "" if the species has no such key.
 ## The file may not exist (only a warning at load time).
 func get_sprite_path(species_id: String, kind: String = "front") -> String:
 	var key: String = str(creatures.get(species_id, {}).get("sprite", {}).get(kind, ""))

@@ -236,7 +236,9 @@ static func validate_balance(d: Variant) -> PackedStringArray:
 			errs.append("%s > stat_formula > base_div: debe ser > 0." % f)
 	if r.get("combat") is Dictionary:
 		var c: Dictionary = r["combat"]
-		_check_fields(c, {"max_moves": "int", "team_max": "int", "min_accuracy": "int"}, {}, f + " > combat", errs)
+		_check_fields(c, {"max_moves": "int", "team_max": "int", "min_accuracy": "int", "ai_best_move_chance": "num"}, {}, f + " > combat", errs)
+		if is_num(c.get("ai_best_move_chance")) and (float(c["ai_best_move_chance"]) < 0.0 or float(c["ai_best_move_chance"]) > 1.0):
+			errs.append("%s > combat > ai_best_move_chance: debe estar entre 0 y 1." % f)
 		if is_int(c.get("max_moves")) and (int(c["max_moves"]) < 1 or int(c["max_moves"]) > 8):
 			errs.append("%s > combat > max_moves: debe estar entre 1 y 8." % f)
 		if is_int(c.get("team_max")) and int(c["team_max"]) < 1:
@@ -273,7 +275,7 @@ static func validate_moves(d: Variant, type_ids: Array, badge_ids: Array = []) -
 		_check_fields(o, {"id": "str", "name": "nestr", "type": "str", "role": "str", "power": "int",
 			"accuracy": "int_or_null", "uses": "int", "real_function": "nestr", "teaches": "nestr", "effects": "arr"},
 			{"priority": "int", "port": "any", "affected_by": "arr", "encrypted": "bool", "sniffable": "bool",
-			"is_metaphor": "nestr", "field_use": "obj"}, w, errs)
+			"is_metaphor": "nestr", "miss_text": "nestr", "field_use": "obj"}, w, errs)
 		if typeof(o.get("type")) == TYPE_STRING and not type_ids.has(o["type"]):
 			errs.append("%s > type: el tipo '%s' no existe en type_chart.json." % [w, o["type"]])
 		if typeof(o.get("role")) == TYPE_STRING and not ROLES.has(o["role"]):
@@ -439,7 +441,7 @@ static func validate_creatures(d: Variant, move_ids: Array, type_ids: Array, max
 		if o.get("learnset") is Array:
 			_validate_learnset(o["learnset"], w, move_ids, max_moves, errs)
 		if o.get("sprite") is Dictionary:
-			_check_fields(o["sprite"], {"front": "nestr"}, {"icon": "str"}, w + " > sprite", errs)
+			_check_fields(o["sprite"], {"front": "nestr"}, {"back": "str", "icon": "str"}, w + " > sprite", errs)
 		if o.get("capture_requirement") is Dictionary:
 			_validate_capture_req(o["capture_requirement"], w + " > capture_requirement", errs)
 	return errs
@@ -704,4 +706,18 @@ static func validate_feedback(d: Variant, required_keys: Array) -> PackedStringA
 		for k: String in required_keys:
 			if not _nonempty_str(fb.get(k)):
 				errs.append("%s > feedback: falta el texto de '%s'." % [f, k])
+	return errs
+
+
+static func validate_battle_text(d: Variant, required_keys: Array) -> PackedStringArray:
+	var f: String = "battle_text.json"
+	var errs := PackedStringArray()
+	if not _check_root(d, f, errs):
+		return errs
+	_check_fields(d, {"text": "obj", "stats": "obj"}, {"schema": "int"}, f, errs)
+	for pair: Array in [["text", required_keys], ["stats", STATS]]:
+		if d.get(pair[0]) is Dictionary:
+			for k: String in pair[1]:
+				if not _nonempty_str(d[pair[0]].get(k)):
+					errs.append("%s > %s: falta el texto de '%s'." % [f, pair[0], k])
 	return errs

@@ -34,7 +34,7 @@ func test_sprite_paths_resolve_and_missing_file_is_not_an_error() -> void:
 
 func test_referenced_sprites_exist() -> void:
 	for id: String in DataLoader.creatures:
-		for kind: String in ["front", "icon"]:
+		for kind: String in ["front", "back", "icon"]:
 			var p: String = DataLoader.get_sprite_path(id, kind)
 			assert_true(FileAccess.file_exists(p) or ResourceLoader.exists(p), "falta " + p)
 
