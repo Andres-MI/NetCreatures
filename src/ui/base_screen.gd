@@ -4,6 +4,7 @@ extends Control
 ## calls its operations; it contains no network rules.
 
 signal exit_requested
+signal practice_requested
 signal stats_requested
 signal save_menu_requested
 
@@ -97,7 +98,7 @@ func _ready() -> void:
 	root.add_child(_msg)
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 12)
-	for spec: Array in [["Estadísticas", stats_requested], ["Guardar / Exportar", save_menu_requested], ["Salir", exit_requested]]:
+	for spec: Array in [["Entrenar (localhost)", practice_requested], ["Estadísticas", stats_requested], ["Guardar / Exportar", save_menu_requested], ["Salir", exit_requested]]:
 		var b: Button = UiUtil.make_button(spec[0], 18)
 		var sig: Signal = spec[1]
 		b.pressed.connect(func() -> void: sig.emit())

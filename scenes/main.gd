@@ -9,6 +9,8 @@ const DIALOGUE_SCENE: PackedScene = preload("res://scenes/ui/dialogue_box.tscn")
 const CAPTURE_SCENE: PackedScene = preload("res://scenes/ui/capture_dialog.tscn")
 const STATS_SCENE: PackedScene = preload("res://scenes/ui/stats_screen.tscn")
 const SAVE_MENU_SCENE: PackedScene = preload("res://scenes/ui/save_menu.tscn")
+const PRACTICE_SCENE: PackedScene = preload("res://scenes/ui/practice_menu.tscn")
+const BATTLE_SCENE: PackedScene = preload("res://scenes/ui/battle_screen.tscn")
 
 var _rng := RandomNumberGenerator.new()
 var _title: TitleScreen
@@ -19,6 +21,8 @@ var _dialogue: DialogueBox
 var _capture: CaptureDialog
 var _stats: StatsScreen
 var _save_menu: SaveMenu
+var _practice: PracticeMenu
+var _battle: BattleScreen
 var _in_game: bool = false
 
 
@@ -38,6 +42,11 @@ func _ready() -> void:
 	_save_menu = SAVE_MENU_SCENE.instantiate()
 	_save_menu.imported.connect(_on_imported)
 	add_child(_save_menu)
+	_practice = PRACTICE_SCENE.instantiate()
+	add_child(_practice)
+	_battle = BATTLE_SCENE.instantiate()
+	add_child(_battle)
+	_practice.battle_requested.connect(_battle.open)
 	_show_title()
 
 
@@ -177,6 +186,7 @@ func _on_door_entered(_door_id: String, opens_to: String) -> void:
 	if _base == null:
 		_base = BASE_SCENE.instantiate()
 		_base.exit_requested.connect(_leave_base)
+		_base.practice_requested.connect(func() -> void: _practice.open())
 		_base.stats_requested.connect(func() -> void: _stats.open())
 		_base.save_menu_requested.connect(func() -> void: _save_menu.open_menu(0))
 		_ui_layer.add_child(_base)
