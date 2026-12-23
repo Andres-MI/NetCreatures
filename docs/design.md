@@ -15,6 +15,13 @@ Público: alumnos de 1º de SMR (Redes Locales). Contenido de redes sujeto a rev
 | Aplicación | 7 | Neutral: ×1 en ataque y defensa |
 | *Sesión (5) y Presentación (6)* | 5, 6 | No son tipos: criaturas legendarias (post-MVP) |
 
+### 1.1 Criaturas: ambientación, no dispositivos
+
+Lo que se aprende está en las mecánicas (tipo = capa, movimientos = protocolos y herramientas, captura = asignar IP), no en cada criatura.
+- **Criaturas normales**: solo tienen un tipo (capa) y un aspecto que encaje de forma suelta (eléctricas, metálicas, señales, bichos…). La descripción es ambientación corta, sin dato técnico obligatorio. Nunca deben contradecir un hecho de redes.
+- **Criaturas especiales** (pocas, ~10-15 en todo el juego): la inicial de cada tipo, la estrella de cada líder de gimnasio y las legendarias (capas 5-6). Estas sí representan algo concreto y su descripción pasa por `network-validator`.
+- El dato técnico vive en los movimientos (ficha) y en la ficha del tipo.
+
 ## 2. Efectividad (cíclica)
 
 ```

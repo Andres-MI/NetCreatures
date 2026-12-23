@@ -4,5 +4,5 @@
  "stat_stage": {"min": -6, "max": 6, "base": 2},
  "stat_formula": {"hp_level_add": 10, "other_add": 5, "base_div": 100},
  "combat": {"max_moves": 4, "team_max": 6, "min_accuracy": 1},
- "capture": {"apipa_failure_rate": 0.5, "dhcp_reservation_failure_rate": 0.0},
+ "capture": {"apipa_failure_rate": 0.5, "dhcp_reservation_failure_rate": 0.0, "max_attempts_per_encounter": 3},
  "state_defaults": {"shield_turns": 3, "interference_accuracy_mult": 0.75}}
