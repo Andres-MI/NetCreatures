@@ -21,3 +21,11 @@
 - Criaturas de la Región 1 y personajes con sprites de Tuxemon: Cablorm, Wavolt, Framix y Routron (antes Cablisk, Wyfox, Portoise y Routowl).
 - Probado también en web: importar archivo, resolver una IP duplicada desde la base (desbloquea a las dos), descargar la partida y recargar.
 - Corregido: el cuadro de importar mostraba una copia recortada de los archivos grandes.
+
+## Fase 2 — Combate por turnos
+
+- Motor de combate 1 vs 1 con tabla de tipos, fórmula de daño y efectos de TCP, UDP, ICMP, DNS, ARP y VLAN, con tests.
+- 6 movimientos nuevos (Ethernet, ARP, VLAN, IPv4, UDP, DNS) y listas de movimientos nuevas para las 4 criaturas.
+- Pantalla de combate con ficha del movimiento y modo de práctica en localhost desde la base.
+- Contenido revisado por `network-validator`; correcciones aplicadas.
+- Probado en web: combate de práctica completo hasta el final.

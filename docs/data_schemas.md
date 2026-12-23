@@ -37,7 +37,7 @@ Reglas extra: la fila `application` y la columna `application` valen todo `1` (n
   "damage": {"level_mult": 2, "level_div": 5, "level_add": 2, "divisor": 50, "flat_add": 2},
   "stat_stage": {"min": -6, "max": 6, "base": 2},
   "stat_formula": {"hp_level_add": 10, "other_add": 5, "base_div": 100},
-  "combat": {"max_moves": 4, "team_max": 6, "min_accuracy": 1},
+  "combat": {"max_moves": 4, "team_max": 6, "min_accuracy": 1, "ai_best_move_chance": 0.75},
   "capture": {"apipa_failure_rate": 0.5, "dhcp_reservation_failure_rate": 0.0},
   "state_defaults": {"shield_turns": 3, "interference_accuracy_mult": 0.75}}
 ```
@@ -48,7 +48,7 @@ Reglas extra: la fila `application` y la columna `application` valen todo `1` (n
 | `damage.*` | int | R. Constantes de `floor(((level_mult·Nivel/level_div + level_add)·Potencia·Atk/Def)/divisor + flat_add)·efectividad·STAB`. `divisor` > 0, `level_div` > 0. |
 | `stat_stage` | obj | R. `min`<0<`max`. Multiplicador de un escalón `s`: `max(base, base+s) / max(base, base-s)`. Sirve para atk, def, spd, evasion y precisión. |
 | `stat_formula` | obj | R. Cómo pasar stat base a stat de nivel (propuesta, ver Dudas): `hp = floor(2·base·N/base_div)+N+hp_level_add`; resto `floor(2·base·N/base_div)+other_add`. |
-| `combat.max_moves` | int | R. 1–8 (design: 4). `team_max` int ≥ 1. |
+| `combat.max_moves` | int | R. 1–8 (design: 4). `team_max` int ≥ 1. `ai_best_move_chance` 0–1: probabilidad de que el rival elija el movimiento con más daño esperado; si no, elige al azar. |
 | `capture.apipa_failure_rate` | number | R. 0–1 (propuesta 0.5). Es la **única** fuente: `capture_networks.json` lo referencia (§5). |
 | `state_defaults.*` | | O. Valores por defecto de estados (duración de escudos) y de condiciones de entorno: `interference_accuracy_mult` (×0,75) multiplica la precisión de los movimientos `affected_by: ["interference"]` mientras el entorno tiene `interference`. Un movimiento puede sobrescribir con sus params los de estados. |
 
@@ -73,6 +73,7 @@ Raíz: `{"schema": 1, "moves": [ ... ]}`.
 | `real_function` | string | R | Función real en español (para la ficha). No vacío. |
 | `teaches` | string | R | Qué enseña. No vacío. |
 | `is_metaphor` | string | O | Si hay metáfora de juego, explicación honesta para la ficha. Obligatorio si algún efecto es regla de juego sin base técnica. |
+| `miss_text` | string | O | Frase que se añade cuando el movimiento falla (UDP: "no lo reenvía"). |
 | `field_use` | obj | O | `{"kind": "detect_hidden"\|"show_route"\|"travel_by_name"\|"tunnel_disguise", "badge": "<id>", "text": "..."}`. `badge` debe existir como insignia conocida (id string). |
 | `effects` | array | R | Puede ser `[]` solo si `role` = `defense`/`status` sin efecto aún (no válido en MVP: mínimo 1). Se ejecutan en orden. |
 
@@ -154,6 +155,12 @@ Un combate puede tener condiciones activas del lugar. Se declara en los datos qu
 | `environment.description_es` | string | O | Texto para el alumno (causa real: motores, fluorescentes, cables de corriente). |
 
 Efecto: mientras `interference` está activa, la precisión de los movimientos con `affected_by` que la incluya se multiplica por `balance.state_defaults.interference_accuracy_mult`. Los demás no se alteran. Validación: toda condición del entorno debe estar en el enum; todo valor de `affected_by` debe ser una condición conocida.
+
+### 3.4 Textos del combate: `data/battle_text.json`
+
+`text`: una frase por cada evento del motor (las claves obligatorias están en `DataLoader.BATTLE_TEXT_KEYS`). `stats`: nombre en español de cada estadística. Huecos disponibles: `{name}`, `{foe}`, `{move}`, `{value}`, `{text}`, `{stat}`, `{types}`.
+
+Kinds con código en la Fase 2 (`BattleEngine.SUPPORTED`): `damage`, `two_turn_charge`, `reveal` (`type`, `hp`), `stat_stage`, `reduce_damage`, `priority_boost`. Un test falla si un movimiento usa otro.
 
 ## 4. `data/creatures.json`
 
