@@ -138,35 +138,9 @@ static func _idstr(o: Dictionary, file: String) -> String:
 
 # ---------- IPv4 helpers ----------
 
-## Returns the address as int, or -1 if the string is not a valid dotted IPv4.
+## Thin wrapper over IPv4.parse (kept for callers/tests): -1 if invalid.
 static func ip_to_int(s: Variant) -> int:
-	if typeof(s) != TYPE_STRING:
-		return -1
-	var parts: PackedStringArray = (s as String).split(".")
-	if parts.size() != 4:
-		return -1
-	var v: int = 0
-	for p: String in parts:
-		if p.is_empty() or p.length() > 3 or (p.length() > 1 and p.begins_with("0")):
-			return -1
-		for c: String in p:
-			if c < "0" or c > "9":
-				return -1
-		var n: int = p.to_int()
-		if n < 0 or n > 255:
-			return -1
-		v = (v << 8) | n
-	return v
-
-
-static func prefix_mask(prefix: int) -> int:
-	return (0xFFFFFFFF << (32 - prefix)) & 0xFFFFFFFF
-
-
-static func _in_rfc1918(ip: int) -> bool:
-	return (ip & 0xFF000000) == 0x0A000000 \
-		or (ip & 0xFFF00000) == 0xAC100000 \
-		or (ip & 0xFFFF0000) == 0xC0A80000
+	return IPv4.parse(s)
 
 
 static func _class_block_ok(cls: String, ip: int) -> bool:
@@ -239,7 +213,7 @@ static func validate_balance(d: Variant) -> PackedStringArray:
 		return errs
 	var r: Dictionary = d
 	_check_fields(r, {"stab": "num", "damage": "obj", "stat_stage": "obj", "stat_formula": "obj",
-		"combat": "obj", "capture": "obj"}, {"schema": "int", "state_defaults": "obj"}, f, errs)
+		"combat": "obj", "capture": "obj", "experience": "obj"}, {"schema": "int", "state_defaults": "obj"}, f, errs)
 	if is_num(r.get("stab")) and float(r["stab"]) < 1.0:
 		errs.append("%s > stab: debe ser >= 1." % f)
 	if r.get("damage") is Dictionary:
@@ -262,16 +236,29 @@ static func validate_balance(d: Variant) -> PackedStringArray:
 			errs.append("%s > stat_formula > base_div: debe ser > 0." % f)
 	if r.get("combat") is Dictionary:
 		var c: Dictionary = r["combat"]
-		_check_fields(c, {"max_moves": "int", "team_max": "int", "min_accuracy": "int"}, {}, f + " > combat", errs)
+		_check_fields(c, {"max_moves": "int", "team_max": "int", "min_accuracy": "int", "ai_best_move_chance": "num"}, {}, f + " > combat", errs)
+		if is_num(c.get("ai_best_move_chance")) and (float(c["ai_best_move_chance"]) < 0.0 or float(c["ai_best_move_chance"]) > 1.0):
+			errs.append("%s > combat > ai_best_move_chance: debe estar entre 0 y 1." % f)
 		if is_int(c.get("max_moves")) and (int(c["max_moves"]) < 1 or int(c["max_moves"]) > 8):
 			errs.append("%s > combat > max_moves: debe estar entre 1 y 8." % f)
 		if is_int(c.get("team_max")) and int(c["team_max"]) < 1:
 			errs.append("%s > combat > team_max: debe ser >= 1." % f)
+	if r.get("experience") is Dictionary:
+		var ex: Dictionary = r["experience"]
+		_check_fields(ex, {"win_per_foe_level": "int", "next_level_per_level": "int", "max_level": "int"}, {}, f + " > experience", errs)
+		for k: String in ex:
+			if is_int(ex[k]) and int(ex[k]) < 1:
+				errs.append("%s > experience > %s: debe ser >= 1." % [f, k])
+		if is_int(ex.get("max_level")) and int(ex["max_level"]) > 100:
+			errs.append("%s > experience > max_level: debe ser <= 100." % f)
 	if r.get("capture") is Dictionary:
 		var cp: Dictionary = r["capture"]
-		_check_fields(cp, {"apipa_failure_rate": "num", "dhcp_reservation_failure_rate": "num"}, {}, f + " > capture", errs)
+		_check_fields(cp, {"apipa_failure_rate": "num", "dhcp_reservation_failure_rate": "num",
+			"max_attempts_per_encounter": "int"}, {}, f + " > capture", errs)
+		if is_int(cp.get("max_attempts_per_encounter")) and int(cp["max_attempts_per_encounter"]) < 1:
+			errs.append("%s > capture > max_attempts_per_encounter: debe ser >= 1." % f)
 		for k: String in cp:
-			if is_num(cp[k]) and (float(cp[k]) < 0.0 or float(cp[k]) > 1.0):
+			if k != "max_attempts_per_encounter" and is_num(cp[k]) and (float(cp[k]) < 0.0 or float(cp[k]) > 1.0):
 				errs.append("%s > capture > %s: debe estar entre 0 y 1." % [f, k])
 	return errs
 
@@ -296,7 +283,7 @@ static func validate_moves(d: Variant, type_ids: Array, badge_ids: Array = []) -
 		_check_fields(o, {"id": "str", "name": "nestr", "type": "str", "role": "str", "power": "int",
 			"accuracy": "int_or_null", "uses": "int", "real_function": "nestr", "teaches": "nestr", "effects": "arr"},
 			{"priority": "int", "port": "any", "affected_by": "arr", "encrypted": "bool", "sniffable": "bool",
-			"is_metaphor": "nestr", "field_use": "obj"}, w, errs)
+			"is_metaphor": "nestr", "miss_text": "nestr", "field_use": "obj"}, w, errs)
 		if typeof(o.get("type")) == TYPE_STRING and not type_ids.has(o["type"]):
 			errs.append("%s > type: el tipo '%s' no existe en type_chart.json." % [w, o["type"]])
 		if typeof(o.get("role")) == TYPE_STRING and not ROLES.has(o["role"]):
@@ -462,7 +449,7 @@ static func validate_creatures(d: Variant, move_ids: Array, type_ids: Array, max
 		if o.get("learnset") is Array:
 			_validate_learnset(o["learnset"], w, move_ids, max_moves, errs)
 		if o.get("sprite") is Dictionary:
-			_check_fields(o["sprite"], {"front": "nestr"}, {"icon": "str"}, w + " > sprite", errs)
+			_check_fields(o["sprite"], {"front": "nestr"}, {"back": "str", "icon": "str"}, w + " > sprite", errs)
 		if o.get("capture_requirement") is Dictionary:
 			_validate_capture_req(o["capture_requirement"], w + " > capture_requirement", errs)
 	return errs
@@ -511,9 +498,9 @@ static func _validate_capture_req(cr: Dictionary, w: String, errs: PackedStringA
 				if pf < 16 or pf > 30:
 					errs.append("%s > prefix: debe estar entre 16 y 30." % w)
 				elif ip >= 0:
-					if (ip & prefix_mask(pf)) != ip:
+					if (ip & IPv4.mask_int(pf)) != ip:
 						errs.append("%s > network: no es dirección de red para /%d." % [w, pf])
-					if not _in_rfc1918(ip):
+					if not IPv4.is_private_rfc1918(ip):
 						errs.append("%s > network: debe estar dentro de RFC 1918." % w)
 		_:
 			errs.append("%s > kind: debe ser 'class' o 'subnet'." % w)
@@ -567,7 +554,7 @@ static func validate_networks(d: Variant, balance: Dictionary) -> PackedStringAr
 			errs.append("%s > prefix: en 'subnet' debe estar entre 16 y 30." % w)
 		if ip < 0 or pf < 8 or pf > 30:
 			continue
-		if (ip & prefix_mask(pf)) != ip:
+		if (ip & IPv4.mask_int(pf)) != ip:
 			errs.append("%s > network: %s no es dirección de red para /%d." % [w, o["network"], pf])
 		if kind == "apipa":
 			if ip != ip_to_int("169.254.0.0") or pf != 16:
@@ -575,7 +562,7 @@ static func validate_networks(d: Variant, balance: Dictionary) -> PackedStringAr
 			if o.get("gateway") != null:
 				errs.append("%s > gateway: debe ser null en 'apipa'." % w)
 			continue
-		if not _in_rfc1918(ip):
+		if not IPv4.is_private_rfc1918(ip):
 			errs.append("%s > network: debe estar dentro de RFC 1918." % w)
 		if kind == "class":
 			if CLASS_PREFIX.has(cls):
@@ -591,12 +578,12 @@ static func validate_networks(d: Variant, balance: Dictionary) -> PackedStringAr
 		var gw: int = ip_to_int(o.get("gateway"))
 		if gw < 0:
 			errs.append("%s > gateway: IPv4 no válida o ausente." % w)
-		elif (gw & prefix_mask(pf)) != ip:
+		elif (gw & IPv4.mask_int(pf)) != ip:
 			errs.append("%s > gateway: %s no pertenece a la red %s/%d." % [w, o["gateway"], o["network"], pf])
 		elif gw != ip + 1:
 			errs.append("%s > gateway: debe ser la primera IP útil (network+1)." % w)
 		for r: Array in ranges:
-			var m: int = prefix_mask(mini(pf, int(r[2])))
+			var m: int = IPv4.mask_int(mini(pf, int(r[2])))
 			if (ip & m) == (int(r[1]) & m):
 				errs.append("%s: se solapa con la red '%s'." % [w, r[0]])
 		ranges.append([o.get("id"), ip, pf])
@@ -653,4 +640,92 @@ static func _validate_simple_list(d: Variant, f: String, key: String, extra: Arr
 		req[x] = "nestr"
 	for o: Dictionary in _check_ids(d[key], f, errs):
 		_check_fields(o, req, {}, _idstr(o, f), errs)
+	return errs
+
+
+# ---------- zones / dialogues / feedback ----------
+
+## `file` is only used in messages (e.g. "zones/pueblo_bus.json").
+static func validate_zones(d: Variant, file: String, species_ids: Array) -> PackedStringArray:
+	var errs := PackedStringArray()
+	if not _check_root(d, file, errs):
+		return errs
+	_check_fields(d, {"zones": "arr"}, {"schema": "int"}, file, errs)
+	if not (d["zones"] is Array):
+		return errs
+	var seen: Dictionary = {}
+	var i: int = 0
+	for it: Variant in d["zones"]:
+		var w: String = "%s[%d]" % [file, i]
+		i += 1
+		if not (it is Dictionary):
+			errs.append("%s: debe ser un objeto." % w)
+			continue
+		var z: Dictionary = it
+		if not _is_id(z.get("zone_id")):
+			errs.append("%s: 'zone_id' ausente o no es snake_case." % w)
+		else:
+			w = "%s > %s" % [file, z["zone_id"]]
+			if seen.has(z["zone_id"]):
+				errs.append("%s: zone_id duplicado." % w)
+			seen[z["zone_id"]] = true
+		_check_fields(z, {"zone_id": "str", "encounter_rate": "num", "entries": "arr"}, {"environment": "obj"}, w, errs)
+		if is_num(z.get("encounter_rate")) and (float(z["encounter_rate"]) < 0.0 or float(z["encounter_rate"]) > 1.0):
+			errs.append("%s > encounter_rate: debe estar entre 0 y 1." % w)
+		if z.get("entries") is Array:
+			if (z["entries"] as Array).is_empty():
+				errs.append("%s > entries: no puede estar vacío." % w)
+			for e: Variant in z["entries"]:
+				if not (e is Dictionary):
+					errs.append("%s > entries: cada entrada debe ser un objeto." % w)
+					continue
+				_check_fields(e, {"species": "str", "weight": "num"}, {}, w + " > entries", errs)
+				if typeof(e.get("species")) == TYPE_STRING and not species_ids.has(e["species"]):
+					errs.append("%s > entries: la especie '%s' no existe en creatures.json." % [w, e["species"]])
+				if is_num(e.get("weight")) and float(e["weight"]) <= 0.0:
+					errs.append("%s > entries > weight: debe ser > 0." % w)
+	return errs
+
+
+static func validate_dialogue(d: Variant, file: String) -> PackedStringArray:
+	var errs := PackedStringArray()
+	if not _check_root(d, file, errs):
+		return errs
+	_check_fields(d, {"id": "str", "lines": "arr"}, {"schema": "int", "speaker": "str"}, file, errs)
+	if d.get("id") is String and not _is_id(d["id"]):
+		errs.append("%s > id: no es snake_case." % file)
+	if d.get("lines") is Array:
+		if (d["lines"] as Array).is_empty():
+			errs.append("%s > lines: no puede estar vacío." % file)
+		for l: Variant in d["lines"]:
+			if not _nonempty_str(l):
+				errs.append("%s > lines: cada línea debe ser un texto no vacío." % file)
+	return errs
+
+
+static func validate_feedback(d: Variant, required_keys: Array) -> PackedStringArray:
+	var f: String = "dialogues/capture_feedback.json"
+	var errs := PackedStringArray()
+	if not _check_root(d, f, errs):
+		return errs
+	_check_fields(d, {"feedback": "obj"}, {"schema": "int"}, f, errs)
+	if d.get("feedback") is Dictionary:
+		var fb: Dictionary = d["feedback"]
+		for k: String in required_keys:
+			if not _nonempty_str(fb.get(k)):
+				errs.append("%s > feedback: falta el texto de '%s'." % [f, k])
+	return errs
+
+
+static func validate_battle_text(d: Variant, required_keys: Array) -> PackedStringArray:
+	var f: String = "battle_text.json"
+	var errs := PackedStringArray()
+	if not _check_root(d, f, errs):
+		return errs
+	_check_fields(d, {"text": "obj", "stats": "obj"}, {"schema": "int"}, f, errs)
+	for pair: Array in [["text", required_keys], ["stats", STATS]]:
+		if d.get(pair[0]) is Dictionary:
+			for k: String in pair[1]:
+				if not _nonempty_str(d[pair[0]].get(k)):
+					errs.append("%s > %s: falta el texto de '%s'." % [f, pair[0], k])
 	return errs
