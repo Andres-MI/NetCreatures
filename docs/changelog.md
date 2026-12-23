@@ -27,5 +27,6 @@
 - Motor de combate 1 vs 1 con tabla de tipos, fórmula de daño y efectos de TCP, UDP, ICMP, DNS, ARP y VLAN, con tests.
 - 6 movimientos nuevos (Ethernet, ARP, VLAN, IPv4, UDP, DNS) y listas de movimientos nuevas para las 4 criaturas.
 - Pantalla de combate con ficha del movimiento y modo de práctica en localhost desde la base.
+- Encuentros salvajes: elegir entre combatir, capturar o marcharse. Experiencia, subida de nivel y movimientos nuevos; al perder se vuelve a casa sin penalización y entrar en casa cura al equipo.
 - Contenido revisado por `network-validator`; correcciones aplicadas.
-- Probado en web: combate de práctica completo hasta el final.
+- Probado en web: combate de práctica completo, y encuentros salvajes ganado y perdido.

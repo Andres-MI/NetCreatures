@@ -217,7 +217,7 @@ func test_battle_screen_opens_with_saved_creatures_and_plays_to_the_end() -> voi
 	var before: Dictionary = GameState.creatures.duplicate(true)
 	var screen: BattleScreen = load("res://scenes/ui/battle_screen.tscn").instantiate()
 	add_child_autofree(screen)
-	screen.open(GameState.team[0], GameState.team[1])
+	screen.open_practice(GameState.team[0], GameState.team[1])
 	assert_eq(screen._engine.battlers[0].species, "routron")
 	assert_eq(screen._engine.battlers[0].moves.size(), 4)
 	screen._next_event()
@@ -235,4 +235,80 @@ func test_battle_screen_opens_with_saved_creatures_and_plays_to_the_end() -> voi
 			break
 	assert_true(screen._end_box.visible)
 	assert_eq(GameState.creatures, before, "practice never changes the saved creatures")
+	GameState.reset()
+
+
+func _wild_battle(foe_level: int, player_level: int) -> BattleScreen:
+	GameState.new_game("Test")
+	GameState.start_encounter("framix", player_level)
+	GameState.attempt_capture("framix", player_level, "192.168.1.10")
+	var screen: BattleScreen = load("res://scenes/ui/battle_screen.tscn").instantiate()
+	add_child_autofree(screen)
+	screen._rng.seed = 7
+	screen.open_wild(GameState.team[0], "cablorm", foe_level, [])
+	return screen
+
+
+func _finish(screen: BattleScreen) -> void:
+	for i: int in 2000:
+		if screen._hint.visible:
+			screen._next_event()
+		elif screen._moves_box.visible:
+			screen._choose("ethernet")
+		else:
+			return
+
+
+func test_wild_win_keeps_damage_and_gives_xp_once() -> void:
+	var screen: BattleScreen = _wild_battle(2, 10)
+	var uid: String = GameState.team[0]
+	assert_true(GameState.is_encounter_active(), "no autosave in the middle of a battle")
+	_finish(screen)
+	assert_eq(screen._engine.result, BattleEngine.Result.WIN)
+	screen._close()
+	assert_eq(int(GameState.creatures[uid]["xp"]), 20)
+	assert_eq(int(GameState.creatures[uid]["hp"]), screen._engine.battlers[0].hp)
+	assert_lt(int(GameState.creatures[uid]["moves"][0]["uses"]), 25)
+	assert_false(GameState.is_encounter_active())
+	GameState.reset()
+
+
+func test_wild_loss_gives_no_xp_and_heal_all_restores() -> void:
+	var screen: BattleScreen = _wild_battle(60, 2)
+	var uid: String = GameState.team[0]
+	_finish(screen)
+	assert_eq(screen._engine.result, BattleEngine.Result.LOSE)
+	screen._close()
+	assert_eq(int(GameState.creatures[uid]["xp"]), 0)
+	assert_eq(GameState.available_fighters(), [] as Array[String])
+	GameState.heal_all()
+	assert_eq(int(GameState.creatures[uid]["hp"]), GameState.max_hp(uid))
+	assert_eq(int(GameState.creatures[uid]["moves"][0]["uses"]), 25)
+	assert_eq(GameState.available_fighters(), [uid] as Array[String])
+	GameState.reset()
+
+
+func test_level_up_raises_hp_and_learns_the_move() -> void:
+	_wild_battle(2, 2)._close()
+	var uid: String = GameState.team[0]
+	var hp: int = GameState.max_hp(uid)
+	var events: Array[Dictionary] = GameState._gain_xp(uid, GameState.xp_to_next(2) + 5)
+	assert_eq(_keys(events), ["xp", "level_up", "learn"])
+	assert_eq(events[2]["move"], "ARP")
+	assert_eq(int(GameState.creatures[uid]["level"]), 3)
+	assert_eq(int(GameState.creatures[uid]["xp"]), 5)
+	assert_eq(int(GameState.creatures[uid]["hp"]), GameState.max_hp(uid))
+	assert_gt(GameState.max_hp(uid), hp)
+	GameState.reset()
+
+
+func test_encounter_menu_only_offers_creatures_that_can_fight() -> void:
+	_wild_battle(2, 2)._close()
+	var menu: EncounterMenu = load("res://scenes/ui/encounter_menu.tscn").instantiate()
+	add_child_autofree(menu)
+	menu.open("cablorm", 3)
+	assert_true(menu._fighters.get_child(0) is Button)
+	GameState.creatures[GameState.team[0]]["hp"] = 0
+	menu.open("cablorm", 3)
+	assert_true(menu._fighters.get_child(0) is Label)
 	GameState.reset()

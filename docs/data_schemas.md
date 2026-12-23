@@ -38,6 +38,7 @@ Reglas extra: la fila `application` y la columna `application` valen todo `1` (n
   "stat_stage": {"min": -6, "max": 6, "base": 2},
   "stat_formula": {"hp_level_add": 10, "other_add": 5, "base_div": 100},
   "combat": {"max_moves": 4, "team_max": 6, "min_accuracy": 1, "ai_best_move_chance": 0.75},
+  "experience": {"win_per_foe_level": 10, "next_level_per_level": 30, "max_level": 100},
   "capture": {"apipa_failure_rate": 0.5, "dhcp_reservation_failure_rate": 0.0},
   "state_defaults": {"shield_turns": 3, "interference_accuracy_mult": 0.75}}
 ```
@@ -49,6 +50,7 @@ Reglas extra: la fila `application` y la columna `application` valen todo `1` (n
 | `stat_stage` | obj | R. `min`<0<`max`. Multiplicador de un escalón `s`: `max(base, base+s) / max(base, base-s)`. Sirve para atk, def, spd, evasion y precisión. |
 | `stat_formula` | obj | R. Cómo pasar stat base a stat de nivel (propuesta, ver Dudas): `hp = floor(2·base·N/base_div)+N+hp_level_add`; resto `floor(2·base·N/base_div)+other_add`. |
 | `combat.max_moves` | int | R. 1–8 (design: 4). `team_max` int ≥ 1. `ai_best_move_chance` 0–1: probabilidad de que el rival elija el movimiento con más daño esperado; si no, elige al azar. |
+| `experience.*` | int | R. ≥ 1. Al ganar se obtienen `win_per_foe_level · nivel del rival` puntos; subir desde el nivel N cuesta `next_level_per_level · N`. `max_level` ≤ 100. |
 | `capture.apipa_failure_rate` | number | R. 0–1 (propuesta 0.5). Es la **única** fuente: `capture_networks.json` lo referencia (§5). |
 | `state_defaults.*` | | O. Valores por defecto de estados (duración de escudos) y de condiciones de entorno: `interference_accuracy_mult` (×0,75) multiplica la precisión de los movimientos `affected_by: ["interference"]` mientras el entorno tiene `interference`. Un movimiento puede sobrescribir con sus params los de estados. |
 

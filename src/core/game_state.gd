@@ -184,6 +184,80 @@ func is_encounter_active() -> bool:
 	return _encounter_active
 
 
+# ---------- battles ----------
+
+func max_hp(uid: String) -> int:
+	var c: Dictionary = creatures[uid]
+	return int(BattleMath.stats_at(DataLoader.get_creature(c["species"])["base_stats"], int(c["level"]), DataLoader.balance)["hp"])
+
+
+## Team members that can fight now: connected and with some HP left.
+func available_fighters() -> Array[String]:
+	var out: Array[String] = []
+	for uid: String in team:
+		if creatures[uid]["status"] == "ready" and int(creatures[uid]["hp"]) > 0:
+			out.append(uid)
+	return out
+
+
+## Restores HP and move uses of every creature.
+func heal_all() -> void:
+	for uid: String in creatures:
+		creatures[uid]["hp"] = max_hp(uid)
+		for m: Dictionary in creatures[uid]["moves"]:
+			m["uses"] = int(DataLoader.get_move(m["id"])["uses"])
+
+
+## Stores what a real battle left (HP and uses) and gives XP for a win.
+## Returns what happened, as battle text events: xp, level_up, learn.
+func apply_battle(uid: String, fighter: Battler, won: bool, foe_level: int) -> Array[Dictionary]:
+	var c: Dictionary = creatures[uid]
+	c["hp"] = fighter.hp
+	c["moves"] = fighter.moves.map(func(m: Dictionary) -> Dictionary: return {"id": m["id"], "uses": m["uses"]})
+	var out: Array[Dictionary] = []
+	if won:
+		out = _gain_xp(uid, foe_level * int(DataLoader.get_balance("experience.win_per_foe_level")))
+	return out
+
+
+## `xp` is the progress inside the current level.
+func _gain_xp(uid: String, amount: int) -> Array[Dictionary]:
+	var c: Dictionary = creatures[uid]
+	var max_level: int = int(DataLoader.get_balance("experience.max_level"))
+	var out: Array[Dictionary] = []
+	if int(c["level"]) >= max_level:
+		return out
+	out.append({"key": "xp", "value": amount})
+	c["xp"] = int(c["xp"]) + amount
+	while int(c["level"]) < max_level and int(c["xp"]) >= xp_to_next(int(c["level"])):
+		c["xp"] = int(c["xp"]) - xp_to_next(int(c["level"]))
+		var old_max: int = max_hp(uid)
+		c["level"] = int(c["level"]) + 1
+		c["hp"] = int(c["hp"]) + max_hp(uid) - old_max
+		out.append({"key": "level_up", "value": int(c["level"])})
+		out.append_array(_learn_moves(c))
+	if int(c["level"]) >= max_level:
+		c["xp"] = 0
+	return out
+
+
+func xp_to_next(level: int) -> int:
+	return level * int(DataLoader.get_balance("experience.next_level_per_level"))
+
+
+## New moves fill free slots only. Replacing a known move is not needed until a species has more than max_moves.
+func _learn_moves(c: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for e: Dictionary in DataLoader.get_creature(c["species"])["learnset"]:
+		var known: bool = (c["moves"] as Array).any(func(m: Dictionary) -> bool: return m["id"] == e["move"])
+		if int(e["level"]) != int(c["level"]) or known or c["moves"].size() >= int(DataLoader.get_balance("combat.max_moves")):
+			continue
+		var data: Dictionary = DataLoader.get_move(e["move"])
+		c["moves"].append({"id": e["move"], "uses": int(data["uses"])})
+		out.append({"key": "learn", "move": data["name"]})
+	return out
+
+
 # ---------- capture ----------
 
 func attempt_capture(species_id: String, level: int, ip_text: String) -> Dictionary:

@@ -37,6 +37,14 @@ static func create(species_data: Dictionary, p_level: int, move_db: Dictionary, 
 	return b
 
 
+## Continue with the HP and move uses of a saved creature.
+func set_condition(p_hp: int, saved_moves: Array) -> void:
+	hp = clampi(p_hp, 0, max_hp)
+	for m: Dictionary in saved_moves:
+		if not slot(m["id"]).is_empty():
+			slot(m["id"])["uses"] = int(m["uses"])
+
+
 func is_down() -> bool:
 	return hp <= 0
 

@@ -11,7 +11,8 @@ const FEEDBACK_KEYS: Array[String] = ["OK", "INVALID_FORMAT", "OUT_OF_RANGE", "N
 ## Battle engine events that need a Spanish text in battle_text.json.
 const BATTLE_TEXT_KEYS: Array[String] = ["start", "use", "charge", "release", "pass", "miss", "miss_interference",
 	"note", "hit", "shielded", "effective", "not_effective", "reveal_type", "reveal_hp", "stage_up", "stage_down",
-	"stage_limit", "shield", "boost", "down", "draw", "win", "lose"]
+	"stage_limit", "shield", "boost", "down", "draw", "win", "lose",
+	"start_wild", "win_wild", "lose_wild", "xp", "level_up", "learn"]
 
 ## Validation/loading errors (Spanish). Empty when everything is valid.
 var errors: PackedStringArray = []

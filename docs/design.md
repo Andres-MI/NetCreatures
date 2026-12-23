@@ -56,6 +56,9 @@ Cada movimiento es un protocolo, tecnología o herramienta real y se comporta co
 - **Firewall**: el jugador elige la capa; la IA elige la capa que más ha usado el rival. Bloquea todos los movimientos de esa capa (ataque, estado e info).
 - **ACL**: el jugador elige entre los movimientos ya vistos del rival.
 - **TCP / FTP (2 turnos)**: cambiar de criatura o ser derrotado los cancela. **SMTP** llega igualmente (el correo ya se envió); VLAN/Proxy se aplican al llegar.
+- **Encuentros salvajes**: se elige entre combatir, capturar o marcharse. Ganar da experiencia, no captura.
+- **Experiencia**: solo en combates salvajes y de gimnasio, no en localhost.
+- **Derrota**: vuelta a casa con las criaturas curadas, sin penalización. Entrar en casa también cura.
 
 ### 3.1 Estados
 

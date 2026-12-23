@@ -2,7 +2,7 @@ class_name BattleScreen
 extends CanvasLayer
 ## Shows a 1 vs 1 battle. All rules live in BattleEngine; this plays its events.
 
-signal closed
+signal closed(result: int)  # BattleEngine.Result; ONGOING = the player left
 
 const SPRITE_PX: int = 256  # 64 px sprite x4
 const ROLE_NAMES: Dictionary = {"attack": "Ataque", "status": "Estado", "defense": "Defensa", "info": "Info"}
@@ -10,6 +10,11 @@ const ROLE_NAMES: Dictionary = {"attack": "Ataque", "status": "Estado", "defense
 var _engine: BattleEngine
 var _rng := RandomNumberGenerator.new()
 var _uids: Array[String] = ["", ""]
+var _wild: bool = false    # real battle: HP, uses and XP are kept
+var _settled: bool = false
+var _again: Button
+var _back: Button
+var _leave: Button
 var _queue: Array[Dictionary] = []
 var _known: Dictionary = {}  # what the events shown so far have revealed about the rival
 var _sprites: Array[TextureRect] = []
@@ -55,12 +60,12 @@ func _ready() -> void:
 	_end_box = HBoxContainer.new()
 	_end_box.add_theme_constant_override("separation", 12)
 	v.add_child(_end_box)
-	var again: Button = UiUtil.make_button("Repetir", 18)
-	again.pressed.connect(func() -> void: open(_uids[0], _uids[1]))
-	_end_box.add_child(again)
-	var back: Button = UiUtil.make_button("Volver a la base", 18)
-	back.pressed.connect(_close)
-	_end_box.add_child(back)
+	_again = UiUtil.make_button("Repetir", 18)
+	_again.pressed.connect(func() -> void: open_practice(_uids[0], _uids[1]))
+	_end_box.add_child(_again)
+	_back = UiUtil.make_button("", 18)
+	_back.pressed.connect(_close)
+	_end_box.add_child(_back)
 	_hint = UiUtil.make_label("Espacio / clic para continuar", 14, Color(0.7, 0.75, 0.85))
 	v.add_child(_hint)
 	var right: PanelContainer = UiUtil.make_panel(Color(0.07, 0.09, 0.15, 0.97))
@@ -72,10 +77,10 @@ func _ready() -> void:
 	_card.custom_minimum_size = Vector2(530, 0)
 	_card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	right.add_child(_card)
-	var leave: Button = UiUtil.make_button("Abandonar", 15)
-	leave.position = Vector2(1150, 16)
-	leave.pressed.connect(_close)
-	add_child(leave)
+	_leave = UiUtil.make_button("Abandonar", 15)
+	_leave.position = Vector2(1150, 16)
+	_leave.pressed.connect(_close)
+	add_child(_leave)
 	visible = false
 
 
@@ -123,17 +128,42 @@ func _add_side(sprite_pos: Vector2, panel_pos: Vector2) -> void:
 	_hp_labels.append(h)
 
 
-func open(player_uid: String, foe_uid: String) -> void:
+## localhost: two of your own creatures at full HP, nothing is saved.
+func open_practice(player_uid: String, foe_uid: String) -> void:
 	_uids = [player_uid, foe_uid]
+	_wild = false
+	_open(_own_battler(player_uid), _own_battler(foe_uid), [])
+
+
+func open_wild(player_uid: String, species_id: String, level: int, conditions: Array) -> void:
+	_uids = [player_uid, ""]
+	_wild = true
+	GameState.start_encounter(species_id, level)
+	var saved: Dictionary = GameState.creatures[player_uid]
+	var mine: Battler = _own_battler(player_uid)
+	mine.set_condition(int(saved["hp"]), saved["moves"])
+	_open(mine, Battler.create(DataLoader.get_creature(species_id), level, DataLoader.moves, DataLoader.balance), conditions)
+
+
+func _own_battler(uid: String) -> Battler:
+	var c: Dictionary = GameState.creatures[uid]
+	var move_ids: Array = c["moves"].map(func(m: Dictionary) -> String: return m["id"])
+	return Battler.create(DataLoader.get_creature(c["species"]), int(c["level"]), DataLoader.moves, DataLoader.balance, move_ids)
+
+
+func _open(mine: Battler, foe: Battler, conditions: Array) -> void:
 	_known = {}
-	var sides: Array[Battler] = []
-	for uid: String in _uids:
-		var cd: Dictionary = GameState.get_creature(uid)
-		var move_ids: Array = GameState.creatures[uid]["moves"].map(func(m: Dictionary) -> String: return m["id"])
-		sides.append(Battler.create(DataLoader.get_creature(cd["species"]), int(cd["level"]), DataLoader.moves, DataLoader.balance, move_ids))
-	if sides[0].display_name == sides[1].display_name:
+	_settled = false
+	_again.visible = not _wild
+	_back.text = "Continuar" if _wild else "Volver a la base"
+	_leave.text = "Huir" if _wild else "Abandonar"
+	_leave.visible = true
+	var sides: Array[Battler] = [mine, foe]
+	if _wild:
+		sides[1].display_name += " salvaje"
+	elif sides[0].display_name == sides[1].display_name:
 		sides[1].display_name += " rival"
-	_engine = BattleEngine.new(sides[0], sides[1], DataLoader.moves, DataLoader.effectiveness, DataLoader.balance, _rng)
+	_engine = BattleEngine.new(sides[0], sides[1], DataLoader.moves, DataLoader.effectiveness, DataLoader.balance, _rng, conditions)
 	for side: int in 2:
 		_sprites[side].texture = UiUtil.species_texture(sides[side].species, "back" if side == 0 else "front")
 		_sprites[side].modulate = Color.WHITE
@@ -143,13 +173,29 @@ func open(player_uid: String, foe_uid: String) -> void:
 	_refresh_info(1, sides[1].hp)
 	_card.text = ""
 	visible = true
-	_play([{"key": "start", "side": 0, "hp": [sides[0].hp, sides[1].hp]}])
+	_play([{"key": "start_wild" if _wild else "start", "side": 0, "hp": [sides[0].hp, sides[1].hp]}])
 
 
 func _close() -> void:
 	visible = false
 	_queue.clear()
-	closed.emit()
+	_settle()
+	if _wild:
+		GameState.end_encounter()  # triggers the autosave
+	closed.emit(_engine.result)
+
+
+## Saves the outcome of a real battle once. Returns the XP / level events to show.
+func _settle() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not _wild or _settled:
+		return out
+	_settled = true
+	out = GameState.apply_battle(_uids[0], _engine.battlers[0], _engine.result == BattleEngine.Result.WIN, _engine.battlers[1].level)
+	for ev: Dictionary in out:
+		ev["side"] = 0
+		ev["hp"] = [_engine.battlers[0].hp, _engine.battlers[1].hp]
+	return out
 
 
 # ---------- events ----------
@@ -207,7 +253,13 @@ func _refresh_info(side: int, hp: int) -> void:
 func _after_events() -> void:
 	_hint.visible = false
 	if _engine.result != BattleEngine.Result.ONGOING:
-		_message.text = str(DataLoader.battle_text["text"][{BattleEngine.Result.WIN: "win", BattleEngine.Result.LOSE: "lose", BattleEngine.Result.DRAW: "draw"}[_engine.result]])
+		_leave.visible = false
+		var gained: Array[Dictionary] = _settle()
+		if not gained.is_empty():
+			_play(gained)
+			return
+		var key: String = {BattleEngine.Result.WIN: "win", BattleEngine.Result.LOSE: "lose", BattleEngine.Result.DRAW: "draw"}[_engine.result]
+		_message.text = str(DataLoader.battle_text["text"][key + "_wild" if _wild and key != "draw" else key])
 		_end_box.visible = true
 		return
 	if not _engine.forced_move(0).is_empty() or _engine.battlers[0].usable_moves().is_empty():
@@ -273,9 +325,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if _hint.visible:
 		var go: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]
-		# clicks on the "Abandonar" button (top right) must still reach it
+		# clicks on the leave button (top right) must still reach it
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			go = not Rect2(1150, 0, 130, 70).has_point(event.position)
+			go = not (_leave.visible and _leave.get_global_rect().has_point(event.position))
 		if go:
 			get_viewport().set_input_as_handled()
 			_next_event()

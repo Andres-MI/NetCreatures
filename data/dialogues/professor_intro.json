@@ -7,4 +7,5 @@
   "En tu casa ya está instalado el Router, con la dirección 192.168.1.1. Es la puerta de enlace: la salida de tu red hacia fuera.",
   "Cada criatura necesita una IP propia dentro de la red. Las direcciones utilizables van de la .2 a la .254.",
   "La primera y la última de la red no son para equipos, y la .1 ya tiene dueño. Si dos equipos comparten IP hay conflicto y la comunicación falla; aquí, los dos quedan bloqueados.",
-  "Cuando una criatura salvaje aparezca en la hierba alta, elige su IP y pulsa Conectar. ¡Suerte!"]}
+  "Cuando una criatura salvaje aparezca en la hierba alta, elige Capturar, dale una IP y pulsa Conectar.",
+  "Cuando tengas una criatura en tu equipo también podrás combatir para que gane experiencia. Al entrar en casa, todas se curan. ¡Suerte!"]}

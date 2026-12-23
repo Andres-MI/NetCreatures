@@ -19,10 +19,14 @@ Prioridad del movimiento → impulso de DNS → velocidad → azar en caso de em
 4. El rival elige el mejor ataque el 75 % de las veces; el resto, al azar.
 5. Las criaturas capturadas antes de esta fase conservan sus movimientos antiguos.
 
-## Pendiente de decidir
+## Encuentros, experiencia y derrota (aprobado)
 
-1. Encuentros salvajes: ¿combate antes de capturar, elegir entre combatir o capturar, o solo captura como ahora?
-2. Experiencia y subida de nivel: ¿con qué combates y a qué ritmo?
-3. Qué pasa al perder un combate que no sea de práctica.
+- En un encuentro salvaje se elige: **capturar** (IP), **combatir** con una criatura del equipo o **marcharse**. Ganar no captura: la criatura salvaje se va.
+- La experiencia se gana al vencer combates salvajes (y de gimnasio en la Fase 3), nunca en localhost.
+- La vida y los usos se conservan entre combates salvajes. Entrar en casa cura a todas las criaturas.
+- Al perder, el jugador aparece en la puerta de casa con las criaturas curadas y sin penalización.
+- Huir conserva el daño recibido y no da experiencia.
+
+Provisional: 10 puntos por nivel del rival y 30 × nivel para subir (unas 3 victorias contra rivales de tu nivel).
 
 La Interferencia está en el motor y tiene tests, pero ninguna zona la usa todavía (Gimnasio 1).

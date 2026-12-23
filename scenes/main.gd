@@ -11,6 +11,7 @@ const STATS_SCENE: PackedScene = preload("res://scenes/ui/stats_screen.tscn")
 const SAVE_MENU_SCENE: PackedScene = preload("res://scenes/ui/save_menu.tscn")
 const PRACTICE_SCENE: PackedScene = preload("res://scenes/ui/practice_menu.tscn")
 const BATTLE_SCENE: PackedScene = preload("res://scenes/ui/battle_screen.tscn")
+const ENCOUNTER_SCENE: PackedScene = preload("res://scenes/ui/encounter_menu.tscn")
 
 var _rng := RandomNumberGenerator.new()
 var _title: TitleScreen
@@ -23,6 +24,8 @@ var _stats: StatsScreen
 var _save_menu: SaveMenu
 var _practice: PracticeMenu
 var _battle: BattleScreen
+var _encounter: EncounterMenu
+var _wild: Dictionary = {}  # {species, level, conditions} of the current encounter
 var _in_game: bool = false
 
 
@@ -46,7 +49,13 @@ func _ready() -> void:
 	add_child(_practice)
 	_battle = BATTLE_SCENE.instantiate()
 	add_child(_battle)
-	_practice.battle_requested.connect(_battle.open)
+	_practice.battle_requested.connect(_battle.open_practice)
+	_battle.closed.connect(_on_battle_closed)
+	_encounter = ENCOUNTER_SCENE.instantiate()
+	_encounter.capture_requested.connect(func() -> void: _capture.open(_wild["species"], _wild["level"]))
+	_encounter.fight_requested.connect(func(uid: String) -> void: _battle.open_wild(uid, _wild["species"], _wild["level"], _wild["conditions"]))
+	_encounter.left.connect(func() -> void: _world.set_frozen(false))
+	add_child(_encounter)
 	_show_title()
 
 
@@ -126,13 +135,26 @@ func _on_step(cell: Vector2i) -> void:
 
 
 func _on_zone_step(zone_id: String) -> void:
-	if _capture.visible or _dialogue.is_open() or not bool(GameState.get_flag("intro_done", false)):
+	if _capture.visible or _encounter.visible or _battle.visible or _dialogue.is_open() or not bool(GameState.get_flag("intro_done", false)):
 		return
-	var roll: Dictionary = EncounterRoller.roll(DataLoader.get_zone(zone_id), _rng)
+	var zone: Dictionary = DataLoader.get_zone(zone_id)
+	var roll: Dictionary = EncounterRoller.roll(zone, _rng)
 	if roll.is_empty():
 		return
 	_world.set_frozen(true)
-	_capture.open(str(roll["species"]), int(roll["level"]))
+	_wild = {"species": str(roll["species"]), "level": int(roll["level"]), "conditions": zone.get("environment", {}).get("conditions", [])}
+	_encounter.open(_wild["species"], _wild["level"])
+
+
+func _on_battle_closed(result: int) -> void:
+	if _base_open():
+		return  # practice battle, back to the base
+	if result == BattleEngine.Result.LOSE:
+		GameState.heal_all()
+		_world.spawn_player(_world.player_door_front(), Vector2i.DOWN)
+		GameState.player_pos = _world.player_door_front()
+	_world.set_frozen(false)
+	SaveManager.request_autosave()
 
 
 func _on_capture_closed(_outcome: String) -> void:
@@ -182,6 +204,7 @@ func _on_door_entered(_door_id: String, opens_to: String) -> void:
 		return
 	_world.set_frozen(true)
 	GameState.player_pos = _world.player_door_front()
+	GameState.heal_all()
 	SaveManager.request_autosave()
 	if _base == null:
 		_base = BASE_SCENE.instantiate()

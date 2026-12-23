@@ -213,7 +213,7 @@ static func validate_balance(d: Variant) -> PackedStringArray:
 		return errs
 	var r: Dictionary = d
 	_check_fields(r, {"stab": "num", "damage": "obj", "stat_stage": "obj", "stat_formula": "obj",
-		"combat": "obj", "capture": "obj"}, {"schema": "int", "state_defaults": "obj"}, f, errs)
+		"combat": "obj", "capture": "obj", "experience": "obj"}, {"schema": "int", "state_defaults": "obj"}, f, errs)
 	if is_num(r.get("stab")) and float(r["stab"]) < 1.0:
 		errs.append("%s > stab: debe ser >= 1." % f)
 	if r.get("damage") is Dictionary:
@@ -243,6 +243,14 @@ static func validate_balance(d: Variant) -> PackedStringArray:
 			errs.append("%s > combat > max_moves: debe estar entre 1 y 8." % f)
 		if is_int(c.get("team_max")) and int(c["team_max"]) < 1:
 			errs.append("%s > combat > team_max: debe ser >= 1." % f)
+	if r.get("experience") is Dictionary:
+		var ex: Dictionary = r["experience"]
+		_check_fields(ex, {"win_per_foe_level": "int", "next_level_per_level": "int", "max_level": "int"}, {}, f + " > experience", errs)
+		for k: String in ex:
+			if is_int(ex[k]) and int(ex[k]) < 1:
+				errs.append("%s > experience > %s: debe ser >= 1." % [f, k])
+		if is_int(ex.get("max_level")) and int(ex["max_level"]) > 100:
+			errs.append("%s > experience > max_level: debe ser <= 100." % f)
 	if r.get("capture") is Dictionary:
 		var cp: Dictionary = r["capture"]
 		_check_fields(cp, {"apipa_failure_rate": "num", "dhcp_reservation_failure_rate": "num",
