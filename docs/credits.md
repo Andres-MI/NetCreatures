@@ -70,9 +70,11 @@ Fuente: [github.com/Tuxemon/Tuxemon](https://github.com/Tuxemon/Tuxemon) (commit
 | Wavolt | Arthrobolt | josepharaoh99 | CC-BY-SA 4.0 |
 | Framix | Bolt (Nut & Bolt) | TacoBot | Dominio público (CC0) |
 | Routron | Hydrone | josepharaoh99 | CC-BY-SA 4.0 |
-| Jugador | Player Sprite (adventurer) | Mike Bramson | CC-BY-SA 4.0 |
-| Profesor | Professor Sprite | Kurt Stine | CC-BY-SA 4.0 |
-| Vecina | Girl 1 Sprite (girl1) | ver `ATTRIBUTIONS.md` de Tuxemon | CC-BY-SA 4.0 |
-| Vecino | Tuxemart Employee (shopassistant) | ver `ATTRIBUTIONS.md` de Tuxemon | CC-BY-SA 4.0 |
+| Jugador | Girl 1 Sprite (girl1) | josepharaoh99 | CC-BY-SA 4.0 |
+| Profesor | Professor Sprite (professor) | Kurt Stine | CC-BY-SA 4.0 |
+| Vecina | Tennis Ace Trainer (tennisplayer) | Sanglorian | CC-BY-SA 4.0 |
+| Vecino | Boss Sprite (boss) | josepharaoh99 | CC-BY-SA 4.0 |
+
+No usar `adventurer` (se llamaba `red_*.png` y no tiene autor en los créditos de Tuxemon) ni `shopassistant` (dos entradas contradictorias).
 
 Pendiente antes de publicar: pantalla de créditos en el juego con estos autores.

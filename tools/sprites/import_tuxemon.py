@@ -11,7 +11,9 @@ from pathlib import Path
 from PIL import Image
 
 CREATURES = {"cablorm": "tumbleworm", "wavolt": "arthrobolt", "framix": "bolt", "routron": "hydrone"}
-CHARACTERS = {"player": "adventurer", "professor": "professor", "npc_a": "girl1", "npc_b": "shopassistant"}
+# Only sheets with a clear author in ATTRIBUTIONS.md. Do NOT use "adventurer" (formerly red_*.png, no
+# attribution) or "shopassistant" (two contradictory entries).
+CHARACTERS = {"player": "girl1", "professor": "professor", "npc_a": "tennisplayer", "npc_b": "boss"}
 
 root = Path(sys.argv[1]) / "mods/tuxemon"
 repo = Path(__file__).resolve().parents[2]

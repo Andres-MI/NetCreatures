@@ -9,7 +9,7 @@
 - `tools/run_tests.sh` para ejecutar los tests sin interfaz.
 - Contenido de redes revisado por `network-validator`; correcciones aplicadas.
 
-## Fase 1 — Captura por IP + guardado (en curso)
+## Fase 1 — Captura por IP + guardado
 
 - `GameState` (captura, conflictos de IP y de puerta de enlace, equipo/Servidor, estadísticas por tema) y `SaveManager` (autoguardado atómico, exportar/importar en archivo y código `NC1:`), con tests.
 - 4 criaturas de la Región 1 (Cablisk, Wyfox, Portoise, Routowl), zona de encuentros de Pueblo Bus, diálogo del profesor y textos de feedback revisados por `network-validator`.
@@ -19,3 +19,5 @@
 
 - Pueblo Bus rehecho con los tilesets 16x16 de Tuxemon (CC-BY-SA 4.0) escalados x3; personajes placeholder de 16x24.
 - Criaturas de la Región 1 y personajes con sprites de Tuxemon: Cablorm, Wavolt, Framix y Routron (antes Cablisk, Wyfox, Portoise y Routowl).
+- Probado también en web: importar archivo, resolver una IP duplicada desde la base (desbloquea a las dos), descargar la partida y recargar.
+- Corregido: el cuadro de importar mostraba una copia recortada de los archivos grandes.

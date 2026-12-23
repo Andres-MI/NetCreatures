@@ -165,7 +165,7 @@ func _on_pick_file() -> void:
 
 func _on_js_file_text(args: Array) -> void:
 	if args.size() > 0:
-		_paste.text = str(args[0]).substr(0, 4000)
+		_paste.text = str(args[0])
 		_try_import(str(args[0]))
 
 
