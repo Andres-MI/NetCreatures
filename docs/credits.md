@@ -28,7 +28,10 @@ Formato: tiles de 48×48 en formato RPG Maker MV/MZ (autotiles A2, A5, B y chars
 
 ## En uso
 
-_(vacío)_
+| Recurso | Origen | Notas |
+|---|---|---|
+| `assets/tilesets/extracted/` (CGS_Rural_A5, CGS_RuralB, CGS_RuralCSpr, CGS_Urban_A2) | CreativaStudio, pack Rural FREE | PNG extraídos **sin modificar** con `tools/extract_tiles.sh`. Crédito en el pie de la pantalla de título ("Tiles: CreativaStudio"). Licencia del pack aún por confirmar (ver arriba). |
+| `assets/art/placeholder/` (criaturas, personajes, hierba alta, puerta) | Propio | Generados por código con `tools/sprites/placeholders.py`; placeholders hasta decidir el estilo. |
 
 ## Audio (candidatos, pendiente de elegir)
 
@@ -46,4 +49,36 @@ Descartados: soundfonts de GBA/DS (casi todos extraídos de juegos comerciales).
 
 ## Arte propio
 
+- `assets/art/tiles/roofs.png` (`tools/sprites/roofs.py`): tejados propios del diseño anterior con CreativaStudio; el pueblo ya no los usa.
+
+## Tilesets del pueblo: Tuxemon (en uso)
+
+- `assets/tilesets/tuxemon/` (`core_buildings`, `core_outdoor`, `core_outdoor_nature`, `core_outdoor_water`, `core_city_and_country`, `core_indoor_floors`, `core_indoor_walls`, `core_set_pieces`): tilesets 16x16 del proyecto Tuxemon, https://github.com/Tuxemon/Tuxemon (commit en `assets/tilesets/tuxemon/SOURCE_COMMIT.txt`).
+- Licencia: **CC-BY-SA 4.0**. Autores por sección en `assets/tilesets/tuxemon/ATTRIBUTIONS.md` ("Core Outdoor", "Core Outdoor Nature", "Core Outdoor Water", "Core Buildings", "Core City and Country").
+- Se usan sin modificar (solo se cargan como atlas en tiempo de ejecución, escalados x3). La condición ShareAlike afecta a las versiones modificadas de esos tiles: cualquier modificación debe publicarse con CC-BY-SA 4.0.
+- Los packs de CreativaStudio siguen en el repositorio pero el pueblo ya no los carga.
+
 Generado por código en `assets/art/` (licencia del proyecto): criaturas, jugador y 4-5 NPC (estilo RPG clásico de criaturas, paleta del pack), tejados simples recoloreados (si el pack no trae), hierba alta, equipos de red, iconos e interfaz.
+
+## Criaturas y personajes de Tuxemon (en uso)
+
+Fuente: [github.com/Tuxemon/Tuxemon](https://github.com/Tuxemon/Tuxemon) (commit en `assets/tilesets/tuxemon/SOURCE_COMMIT.txt`). Importados con `tools/sprites/import_tuxemon.py` (solo recorte, sin redibujar). Los recortes son obras derivadas: se comparten con la misma licencia.
+
+| Nuestro nombre | Original | Autor | Licencia |
+|---|---|---|---|
+| Cablorm | Tumbleworm | tamashihoshi | CC-BY-SA 4.0 |
+| Wavolt | Arthrobolt | josepharaoh99 | CC-BY-SA 4.0 |
+| Framix | Bolt (Nut & Bolt) | TacoBot | Dominio público (CC0) |
+| Routron | Hydrone | josepharaoh99 | CC-BY-SA 4.0 |
+| Jugador | Girl 1 Sprite (girl1) | josepharaoh99 | CC-BY-SA 4.0 |
+| Profesor | Professor Sprite (professor) | Kurt Stine | CC-BY-SA 4.0 |
+| Coilith | Legko (legko) | Sanglorian | CC-BY-SA 4.0 |
+| Técnico del gimnasio | Professor Sprite, variante de color (professor_blue) | Kurt Stine | CC-BY-SA 4.0 |
+| Vera | Professor Sprite, variante de color (professor_fiery) | Kurt Stine | CC-BY-SA 4.0 |
+| Vecina | Tennis Ace Trainer (tennisplayer) | Sanglorian | CC-BY-SA 4.0 |
+| Vecino | Boss Sprite (boss) | josepharaoh99 | CC-BY-SA 4.0 |
+
+No usar `pythwire` (sin autor en los créditos de Tuxemon) ni `mk01_beta` (sin licencia explícita).
+No usar `adventurer` (se llamaba `red_*.png` y no tiene autor en los créditos de Tuxemon) ni `shopassistant` (dos entradas contradictorias).
+
+Pendiente antes de publicar: pantalla de créditos en el juego con estos autores.

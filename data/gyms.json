@@ -1,0 +1,22 @@
+{"schema": 1,
+ "gyms": [
+  {"id": "gym1",
+   "name_es": "Gimnasio Física",
+   "puzzle": "gym1",
+   "topic": "diagnosis_physical",
+   "badge": "physical_badge",
+   "environment": {"conditions": ["interference"], "description_es": "Sala de máquinas: motores y fluorescentes."},
+   "leader": {
+    "name": "Vera",
+    "team": [{"species": "wavolt", "level": 6}, {"species": "coilith", "level": 8}],
+    "intro": ["Soy Vera, técnica de cableado. Has encontrado las averías sin tocar una sola IP: bien.",
+     "Esta es la sala de máquinas. Los motores y los fluorescentes meten ruido en el UTP, y tanto metal estorba al Wi-Fi: aquí los dos fallan más.",
+     "Mis cables van apantallados. Veamos con qué respondes tú."],
+    "win": ["Bien jugado. Elegiste el medio según el lugar, y eso es media instalación hecha.",
+     "Toma la Insignia Física. Lo siguiente es la capa de enlace, en la Región 2: todavía está en obras."],
+    "after": ["Cuando algo falle, empieza siempre por abajo: alimentación, cable y LED de enlace."]},
+   "technician": {
+    "name": "Técnico",
+    "broken": ["La red del gimnasio está caída y la puerta de la líder se abre desde el servidor.",
+     "Mira el armario de red o cualquiera de los PC. Si te atascas, allí mismo puedes pedirme una pista."],
+    "fixed": ["¡Todo funciona! La sala de máquinas ya está abierta."]}}]}

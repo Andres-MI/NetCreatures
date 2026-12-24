@@ -22,8 +22,8 @@ func test_real_data_loads_without_errors() -> void:
 	var ok: bool = loader.load_all()
 	assert_true(ok, "errores: %s" % str(loader.errors))
 	assert_eq(loader.errors.size(), 0)
-	assert_eq(loader.moves.size(), 4)
-	assert_eq(loader.creatures.size(), 2)
+	assert_eq(loader.moves.size(), 12)
+	assert_eq(loader.creatures.size(), 5)
 	assert_eq(loader.networks.size(), 5)
 	assert_eq(loader.get_network("apipa")["failure_rate"], 0.5, "@balance resuelto")
 	assert_eq(int(loader.get_balance("damage.divisor")), 50)
@@ -145,3 +145,11 @@ func test_icmp_reveals_type_and_hp() -> void:
 			for e: Dictionary in m["effects"]:
 				whats.append(e["params"]["what"])
 	assert_true(whats.has("type") and whats.has("hp") and not whats.has("weakness"), str(whats))
+
+
+func test_battle_text_requires_every_event_and_stat() -> void:
+	var d: Dictionary = DataLoader.battle_text.duplicate(true)
+	assert_eq(DataValidator.validate_battle_text(d, DataLoader.BATTLE_TEXT_KEYS).size(), 0)
+	d["text"].erase("miss")
+	d["stats"].erase("spd")
+	assert_eq(DataValidator.validate_battle_text(d, DataLoader.BATTLE_TEXT_KEYS).size(), 2)

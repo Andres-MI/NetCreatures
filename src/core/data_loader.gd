@@ -3,6 +3,17 @@ extends Node
 ## Validation logic lives in DataValidator; this node only reads files and stores the data.
 
 const DATA_DIR: String = "res://data/"
+const SPRITE_DIR: String = "res://assets/art/creatures/"
+## Result codes whose feedback text must exist in capture_feedback.json.
+const FEEDBACK_KEYS: Array[String] = ["OK", "INVALID_FORMAT", "OUT_OF_RANGE", "NETWORK_ADDRESS",
+	"BROADCAST_ADDRESS", "IP_CONFLICT", "GATEWAY_CONFLICT", "NO_SPACE", "NOT_ALLOWED", "fled"]
+
+## Battle engine events that need a Spanish text in battle_text.json.
+const BATTLE_TEXT_KEYS: Array[String] = ["start", "use", "charge", "release", "pass", "miss", "miss_interference",
+	"note", "hit", "shielded", "effective", "not_effective", "reveal_type", "reveal_hp", "stage_up", "stage_down",
+	"stage_limit", "shield", "boost", "down", "draw", "win", "lose",
+	"start_wild", "win_wild", "lose_wild", "xp", "level_up", "learn",
+	"start_gym", "win_gym", "lose_gym", "foe_enters", "player_enters"]
 
 ## Validation/loading errors (Spanish). Empty when everything is valid.
 var errors: PackedStringArray = []
@@ -15,6 +26,12 @@ var creatures: Dictionary = {}      # id -> creature dict
 var networks: Dictionary = {}       # id -> network dict (failure_rate resolved to float)
 var badges: Dictionary = {}
 var topics: Dictionary = {}
+var zones: Dictionary = {}          # zone_id -> zone dict
+var dialogues: Dictionary = {}      # dialogue id -> dialogue dict
+var puzzles: Dictionary = {}        # puzzle id -> puzzle dict
+var gyms: Dictionary = {}           # gym id -> gym dict
+var battle_text: Dictionary = {}    # {"text": {event key -> Spanish text}, "stats": {stat -> name}}
+var feedback: Dictionary = {}       # result code -> Spanish text
 
 
 func _ready() -> void:
@@ -32,6 +49,12 @@ func load_all() -> bool:
 	networks.clear()
 	badges.clear()
 	topics.clear()
+	zones.clear()
+	dialogues.clear()
+	feedback.clear()
+	battle_text.clear()
+	puzzles.clear()
+	gyms.clear()
 
 	var raw_types: Variant = _read_json("type_chart.json")
 	var raw_balance: Variant = _read_json("balance.json")
@@ -62,7 +85,64 @@ func load_all() -> bool:
 	if raw_networks != null:
 		errors.append_array(DataValidator.validate_networks(raw_networks, bal))
 
+	var species_ids: Array = _ids(raw_creatures, "creatures")
+	var new_zones: Dictionary = {}
+	for file: String in _list_json("zones"):
+		var raw_z: Variant = _read_json("zones/" + file)
+		if raw_z == null:
+			continue
+		var ez: PackedStringArray = DataValidator.validate_zones(raw_z, "zones/" + file, species_ids)
+		errors.append_array(ez)
+		if ez.is_empty():
+			for z: Dictionary in raw_z["zones"]:
+				if new_zones.has(z["zone_id"]):
+					errors.append("zones/%s: zone_id '%s' repetido en otro archivo." % [file, z["zone_id"]])
+				new_zones[z["zone_id"]] = z
+	var new_dialogues: Dictionary = {}
+	for file: String in _list_json("dialogues"):
+		if file == "capture_feedback.json":
+			continue
+		var raw_d: Variant = _read_json("dialogues/" + file)
+		if raw_d == null:
+			continue
+		var ed: PackedStringArray = DataValidator.validate_dialogue(raw_d, "dialogues/" + file)
+		errors.append_array(ed)
+		if ed.is_empty():
+			if raw_d["id"] != file.get_basename():
+				errors.append("dialogues/%s: el 'id' debe coincidir con el nombre del archivo." % file)
+			new_dialogues[raw_d["id"]] = raw_d
+	var raw_fb: Variant = _read_json("dialogues/capture_feedback.json")
+	var new_feedback: Dictionary = {}
+	if raw_fb != null:
+		var efb: PackedStringArray = DataValidator.validate_feedback(raw_fb, FEEDBACK_KEYS)
+		errors.append_array(efb)
+		if efb.is_empty():
+			new_feedback = raw_fb["feedback"]
+	var new_puzzles: Dictionary = {}
+	for file: String in _list_json("puzzles"):
+		var raw_p: Variant = _read_json("puzzles/" + file)
+		if raw_p == null:
+			continue
+		var ep: PackedStringArray = DataValidator.validate_puzzle(raw_p, "puzzles/" + file)
+		errors.append_array(ep)
+		if ep.is_empty():
+			new_puzzles[raw_p["id"]] = raw_p
+	var raw_gyms: Variant = _read_json("gyms.json")
+	if raw_gyms != null:
+		errors.append_array(DataValidator.validate_gyms(raw_gyms, new_puzzles.keys(), badge_ids, _ids(raw_topics, "topics"), species_ids))
+	var raw_bt: Variant = _read_json("battle_text.json")
+	if raw_bt != null:
+		errors.append_array(DataValidator.validate_battle_text(raw_bt, BATTLE_TEXT_KEYS))
+
 	if errors.is_empty():
+		battle_text = raw_bt
+		puzzles = new_puzzles
+		for g: Dictionary in raw_gyms["gyms"]:
+			gyms[g["id"]] = g
+		zones = new_zones
+		dialogues = new_dialogues
+		feedback = new_feedback
+		_warn_missing_sprites()
 		_store(raw_types, bal, raw_badges, raw_topics, raw_moves, raw_creatures, raw_networks)
 	else:
 		for msg: String in errors:
@@ -105,6 +185,24 @@ func _read_json(file: String) -> Variant:
 	return json.data
 
 
+func _list_json(sub: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for f: String in DirAccess.get_files_at(DATA_DIR + sub):
+		var name: String = f.trim_suffix(".remap").trim_suffix(".import")
+		if name.ends_with(".json") and not out.has(name):
+			out.append(name)
+	out.sort()
+	return out
+
+
+func _warn_missing_sprites() -> void:
+	for id: String in creatures:
+		for kind: String in ["front", "back", "icon"]:
+			var path: String = get_sprite_path(id, kind)
+			if not path.is_empty() and not ResourceLoader.exists(path) and not FileAccess.file_exists(path):
+				push_warning("[DataLoader] falta el sprite %s de '%s': %s" % [kind, id, path])
+
+
 func _ids(raw: Variant, key: String) -> Array:
 	var out: Array = []
 	if raw is Dictionary and (raw as Dictionary).get(key) is Array:
@@ -115,6 +213,26 @@ func _ids(raw: Variant, key: String) -> Array:
 
 
 # ---------- getters ----------
+
+func get_zone(id: String) -> Dictionary:
+	return zones.get(id, {})
+
+
+func get_dialogue(id: String) -> Dictionary:
+	return dialogues.get(id, {})
+
+
+## Spanish feedback text for a capture result code ("OK", "IP_CONFLICT", ..., "fled").
+func get_feedback(result: String) -> String:
+	return str(feedback.get(result, ""))
+
+
+## Placeholder sprite path of a species ("front", "back" or "icon"); "" if the species has no such key.
+## The file may not exist (only a warning at load time).
+func get_sprite_path(species_id: String, kind: String = "front") -> String:
+	var key: String = str(creatures.get(species_id, {}).get("sprite", {}).get(kind, ""))
+	return "" if key.is_empty() else SPRITE_DIR + key + ".png"
+
 
 func get_move(id: String) -> Dictionary:
 	return moves.get(id, {})

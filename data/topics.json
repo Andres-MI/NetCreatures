@@ -1,5 +1,6 @@
 {"schema": 1,
  "topics": [
+  {"id": "ip_assignment", "name_es": "Asignar IP"},
   {"id": "ip_range", "name_es": "Rango de direcciones IP"},
   {"id": "network_broadcast", "name_es": "Dirección de red y broadcast"},
   {"id": "gateway_conflict", "name_es": "Conflicto con la puerta de enlace"},

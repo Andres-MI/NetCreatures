@@ -1,6 +1,6 @@
 # CLAUDE.md — NetCreatures (título provisional)
 
-Juego de captura y combate por turnos (original, inspirado en el género) para enseñar **redes** a alumnos de **1º de SMR** (módulo Redes Locales). Se juega en navegador, en clase.
+Juego de captura y combate por turnos (original, inspirado en el género) para enseñar **redes** a alumnos de **1º de SMR** (módulo Redes Locales). Se juega en navegador, por su cuenta, como complemento a las clases: entrenar y subir de nivel es parte del juego.
 
 - Diseño del juego: **`docs/design.md`** (léelo antes de tocar reglas o contenido).
 - Idioma: documentación y texto del juego en **español**. Código, archivos, variables y commits en **inglés**.
