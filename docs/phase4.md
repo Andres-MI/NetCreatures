@@ -45,7 +45,7 @@ Se juega por su cuenta, así que la dificultad supone entrenar entre gimnasios.
 
 Los **6 movimientos nuevos** ya están definidos en `design.md` §3.2: Fibra multimodo, Spanning Tree, Sniffer, Control de flujo, HTTP y HTTPS. Requieren efectos nuevos en el motor: revelar movimientos, copiar el último si iba sin cifrar, limpiar cambios negativos y protegerse de ellos.
 
-Bridgon representa el **switch**: aprende dónde está cada equipo por su MAC y solo envía la trama por ese puerto.
+Bridgon representa el **switch**: aprende dónde está cada equipo por su MAC. Si conoce la MAC de destino, envía la trama solo por ese puerto; si es un broadcast o aún no la conoce, por todos los de la VLAN.
 
 ## 5. Gimnasio Enlace
 
@@ -65,7 +65,7 @@ Herramientas: LEDs y `ping` (ya se tienen), **`ipconfig /all`** (muestra la IP y
 ### Avería 1 — La tarjeta cambiada (guiada)
 
 - **Síntoma**: PC-1 no llega al servidor, pero tiene LED de enlace.
-- **Pistas**: la tabla MAC de SW-A no muestra nada en el puerto 1. Ese puerto tiene **seguridad de puerto** y solo admite una MAC. `ipconfig /all` en PC-1 muestra otra: le cambiaron la tarjeta de red.
+- **Pistas**: la MAC de PC-1 no aparece en la tabla de SW-A. El puerto 1 tiene **seguridad de puerto** y solo autoriza una MAC. `ipconfig /all` en PC-1 muestra otra: le cambiaron la tarjeta de red.
 - **Arreglo**: autorizar la MAC nueva en el puerto.
 - **Aprende**: la MAC identifica la tarjeta de red, no el PC ni el usuario. LED encendido no significa que haya comunicación.
 
@@ -76,13 +76,14 @@ El puerto está en un modo que descarta las tramas sin apagarse. Otros modos apa
 - **Síntoma**: PC-2 no llega al servidor. Hay LED y su IP es correcta.
 - **Pistas**: su MAC sí aparece en la tabla de SW-B, pero en la **VLAN 20**.
 - **Arreglo**: pasar el puerto 1 de SW-B a la VLAN 10.
-- **Trampa**: pasar SRV a la VLAN 20 hace que PC-2 responda, pero deja sin servidor a PC-1. La avería solo se resuelve si llegan los dos y PC-3 sigue separado.
+- **Trampa**: pasar SRV a la VLAN 20 hace que PC-2 responda, pero deja sin servidor a PC-1. La avería solo se resuelve si llegan los dos y PC-3 sigue en una VLAN distinta de la del servidor (se comprueba la VLAN, no solo el `ping`).
 - **Aprende**: dos equipos en el mismo switch pueden estar en redes separadas.
 
 ### Avería 3 — El bucle
 
 - **Síntoma**: nadie llega a nadie y **todos los LEDs parpadean sin parar**.
-- **Pistas**: alguien conectó un cable entre SW-A y SW-B "para tener otro camino". Con Spanning Tree desactivado, los broadcast dan vueltas sin fin: es una **tormenta de broadcast**.
+- **Pistas**: alguien conectó un cable entre SW-A y SW-B "para tener otro camino". Con Spanning Tree desactivado, los broadcast dan vueltas sin fin: es una **tormenta de broadcast**. Mientras dura, la tabla MAC sale como "inestable": las direcciones saltan de un puerto a otro.
+- **En la ficha**: los switches gestionables suelen traer Spanning Tree activado; aquí alguien lo había desactivado.
 - **Arreglo**: activar **Spanning Tree**, que bloquea uno de los enlaces y lo deja de reserva. Quitar el cable también para la tormenta, pero el técnico pide conservar el segundo camino: lo comprueba desconectando un enlace, y todo debe seguir funcionando.
 - **Aprende**: la redundancia es buena, pero en capa 2 necesita Spanning Tree. Es la misma idea que Villa Anillo.
 
@@ -92,7 +93,7 @@ Estadística `diagnosis_datalink`, con las mismas reglas que el Gimnasio 1: un a
 
 - **Hugo**, administrador de sistemas. Tranquilo, lo quiere todo documentado y etiquetado.
 - **Equipo**: Peekit nv. 12, Bitboar nv. 13 y Bridgon nv. 15. Los niveles finales se ajustan con la simulación: que entrenar 1 o 2 criaturas a nivel 14-16 baste si se eligen bien los ataques.
-- **Lo que enseña**: Peekit copia los movimientos que van sin cifrar (HTTP), pero no HTTPS. Spanning Tree se activa antes de que haya problemas.
+- **Lo que enseña**: un sniffer captura todo lo que le llega, pero no puede leer lo cifrado. En el juego, Peekit copia HTTP y no HTTPS (regla de juego). Spanning Tree se activa antes de que haya problemas.
 - **Cómo ganar**: Física es muy eficaz contra Enlace (regla de juego).
 
 ## 7. Orden de trabajo

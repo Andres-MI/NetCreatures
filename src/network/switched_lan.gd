@@ -83,6 +83,11 @@ func same_segment(a: String, b: String) -> bool:
 	return int(port(pa)["vlan"]) == int(port(pb)["vlan"]) and _group_of(_switch_of[pa]).has(_switch_of[pb])
 
 
+## In a storm the addresses jump from port to port: the table must be shown as unstable.
+func is_mac_table_stable(switch_id: String) -> bool:
+	return not stormed_switches().has(switch_id)
+
+
 ## MAC table of a switch once every host has talked: [{mac, vlan, port}], sorted by port.
 func mac_table(switch_id: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

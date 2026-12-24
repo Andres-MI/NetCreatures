@@ -73,9 +73,11 @@ func test_loop_floods_and_stp_fixes_it() -> void:
 	lan.link("b7", "c7")
 	assert_true(lan.has_loop())
 	assert_eq(lan.stormed_switches().size(), 3)
+	assert_false(lan.is_mac_table_stable("a"))
 	assert_eq(lan.ping("pc1", "192.168.10.10"), P.TIMEOUT)
 	lan.stp = true
 	assert_true(lan.stormed_switches().is_empty())
+	assert_true(lan.is_mac_table_stable("a"))
 	assert_eq(lan.blocked_links(), [["b7", "c7"]] as Array[Array], "the root keeps its two links")
 	assert_eq(lan.ping("pc1", "192.168.10.12"), P.REPLY)
 
@@ -111,3 +113,12 @@ func test_storm_stays_in_its_own_network() -> void:
 	lan.add_switch("z", ["z1", "z2"])
 	lan.link("a3", "b6")
 	assert_false(lan.stormed_switches().has("z"))
+
+
+## Gym 2, fault 2: moving the server to the wrong VLAN is not a solution.
+func test_moving_the_server_breaks_the_other_computer() -> void:
+	lan.port("c1")["vlan"] = 20
+	lan.port("a5")["vlan"] = 20
+	assert_eq(lan.ping("pc2", "192.168.10.10"), P.REPLY)
+	assert_eq(lan.ping("pc1", "192.168.10.10"), P.UNREACHABLE)
+	assert_true(lan.same_segment("pc3", "srv"), "guests would share the VLAN of the server")
