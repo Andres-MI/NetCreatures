@@ -1,6 +1,6 @@
 # Gimnasio 1 — Física (Ciudad Estrella)
 
-Estado: **propuesta, pendiente de aprobación**. No hay nada programado.
+Estado: **aprobado e implementado** (Fase 3).
 
 ## 1. Objetivo
 
@@ -99,7 +99,7 @@ Estadística `diagnosis_physical`: un acierto por avería resuelta y un error po
 
 - **Lo que enseña**: el apantallado protege de las interferencias; por eso los cables de Coilith aguantan en la sala de máquinas y el UTP del alumno falla más. En la realidad las reduce mucho, no las elimina: que no le afecten nada es **regla de juego**.
 - **Cómo ganar**: la Interferencia solo afecta a UTP y Wi-Fi, y UDP y TCP son muy eficaces contra Física. Las dos cosas son **reglas de juego** (en la realidad UDP y TCP también viajan por el cable) y la ficha lo dice. Las 4 criaturas de la Región 1 tienen UDP o TCP a nivel 5 como máximo.
-- **Coilith** representa el cable apantallado. Solo la tiene la líder. Sprite propuesto: `pythwire` de Tuxemon, si se confirman autor y licencia.
+- **Coilith** representa el cable apantallado. Solo la tiene la líder. Sprite: `legko` de Tuxemon (el propuesto, `pythwire`, no tiene autor confirmado).
 - **Si pierde**: vuelve a casa curado. La red del gimnasio **sigue arreglada** y puede repetir el combate.
 
 Movimientos nuevos: **FTP (cable)** y **STP (cable)**, ya definidos en `design.md` §3.2. Usan efectos que ya existen, así que son solo datos.

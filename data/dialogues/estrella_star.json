@@ -4,7 +4,7 @@
  "speaker": "Vecina",
  "lines": [
   "Esto es Ciudad Estrella. Todas las calles salen de la plaza, como los cables de un switch.",
-  "Si se corta una calle, solo se queda aislada esa casa. En Pueblo Bus, un corte deja aislado a mucha más gente.",
+  "Si se corta una calle, solo se queda aislada esa casa. En Pueblo Bus todos comparten una sola calle: si se corta, falla la red entera.",
   "Pero si falla la plaza, nos quedamos todos incomunicados. Es el punto débil de la estrella."
  ]
 }

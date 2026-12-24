@@ -10,7 +10,7 @@
     "name": "Vera",
     "team": [{"species": "wavolt", "level": 6}, {"species": "coilith", "level": 8}],
     "intro": ["Soy Vera, técnica de cableado. Has encontrado las averías sin tocar una sola IP: bien.",
-     "Esta es la sala de máquinas. Los motores y los fluorescentes meten ruido eléctrico: aquí el UTP y el Wi-Fi fallan más.",
+     "Esta es la sala de máquinas. Los motores y los fluorescentes meten ruido en el UTP, y tanto metal estorba al Wi-Fi: aquí los dos fallan más.",
      "Mis cables van apantallados. Veamos con qué respondes tú."],
     "win": ["Bien jugado. Elegiste el medio según el lugar, y eso es media instalación hecha.",
      "Toma la Insignia Física. Lo siguiente es la capa de enlace, en la Región 2: todavía está en obras."],

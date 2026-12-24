@@ -103,6 +103,8 @@ func ping(from_device: String, ip_text: String) -> Ping:
 	var ip: int = DataValidator.ip_to_int(ip_text.strip_edges())
 	if ip < 0:
 		return Ping.INVALID
+	if IPv4.is_loopback(ip):
+		return Ping.REPLY  # loopback never leaves the computer: it works even without a cable
 	var src: Dictionary = devices[from_device]
 	if not link_up(src["ports"][0]):
 		return Ping.NO_LINK

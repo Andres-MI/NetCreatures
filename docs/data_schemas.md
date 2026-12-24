@@ -287,6 +287,12 @@ Derivado, no se guarda: una red "sin salida" = `router.present == false` o hay u
 - Sprites: `sprite.front`/`icon` se resuelven a `res://assets/art/placeholder/creatures/<clave>.png` (`DataLoader.get_sprite_path`); si falta el archivo solo hay un aviso.
 - Guardado: cada red lleva `"source"` (id de `capture_networks.json`, p. ej. `class_c`) además de su `id` interno (`home`). `devices` solo contiene criaturas `ready`; las bloqueadas van en `pending` (con `ip_attempt` y `blocked_reason`) y el conflicto se reconstruye al cargar. Códigos de rechazo de importación: `too_large`, `decompress_too_large`, `bad_code`, `invalid_json`, `not_object`, `version_invalid`, `version_newer`, `structure`, `unknown_species`, `unknown_move`, `unknown_network`, `unknown_uid`, `bad_ip`, `no_data`.
 
+## 8. Fase 3: puzzles y gimnasios
+
+- `data/puzzles/<id>.json`: `network` (CIDR), `used_wires` (hilos que usa el enlace), `devices` (`pc`, `server`, `switch`, con sus puertos), `runs` (cableado fijo roseta-panel), `cables` y `spares` (`broken` = hilos cortados) y `faults`. Cada avería parte de la red en buen estado y le aplica sus `changes`: `{cable, end, plug}`, `{cable, broken}` o `{device, powered}`. Lleva también `hints`, `learned` y, opcionales, `spares` y `reward_tool`.
+- `data/gyms.json`: `puzzle`, `topic` (tema de estadísticas), `badge`, `environment`, `leader` (equipo con niveles y diálogos `intro`, `win`, `after`) y `technician` (diálogos `broken`, `fixed`).
+- Guardado: el progreso va en `flags["<gym>_faults"]`, el tester en `inventory["tool_cable_tester"]`, la insignia en `badges` y el mapa en `player.zone`.
+
 ## Dudas (histórico)
 
 Todas resueltas: ver "Decisiones confirmadas" más abajo.

@@ -53,7 +53,7 @@ Descartados: soundfonts de GBA/DS (casi todos extraídos de juegos comerciales).
 
 ## Tilesets del pueblo: Tuxemon (en uso)
 
-- `assets/tilesets/tuxemon/` (`core_buildings`, `core_outdoor`, `core_outdoor_nature`, `core_outdoor_water`, `core_city_and_country`): tilesets 16x16 del proyecto Tuxemon, https://github.com/Tuxemon/Tuxemon (commit en `assets/tilesets/tuxemon/SOURCE_COMMIT.txt`).
+- `assets/tilesets/tuxemon/` (`core_buildings`, `core_outdoor`, `core_outdoor_nature`, `core_outdoor_water`, `core_city_and_country`, `core_indoor_floors`, `core_indoor_walls`, `core_set_pieces`): tilesets 16x16 del proyecto Tuxemon, https://github.com/Tuxemon/Tuxemon (commit en `assets/tilesets/tuxemon/SOURCE_COMMIT.txt`).
 - Licencia: **CC-BY-SA 4.0**. Autores por sección en `assets/tilesets/tuxemon/ATTRIBUTIONS.md` ("Core Outdoor", "Core Outdoor Nature", "Core Outdoor Water", "Core Buildings", "Core City and Country").
 - Se usan sin modificar (solo se cargan como atlas en tiempo de ejecución, escalados x3). La condición ShareAlike afecta a las versiones modificadas de esos tiles: cualquier modificación debe publicarse con CC-BY-SA 4.0.
 - Los packs de CreativaStudio siguen en el repositorio pero el pueblo ya no los carga.
@@ -72,9 +72,13 @@ Fuente: [github.com/Tuxemon/Tuxemon](https://github.com/Tuxemon/Tuxemon) (commit
 | Routron | Hydrone | josepharaoh99 | CC-BY-SA 4.0 |
 | Jugador | Girl 1 Sprite (girl1) | josepharaoh99 | CC-BY-SA 4.0 |
 | Profesor | Professor Sprite (professor) | Kurt Stine | CC-BY-SA 4.0 |
+| Coilith | Legko (legko) | Sanglorian | CC-BY-SA 4.0 |
+| Técnico del gimnasio | Professor Sprite, variante de color (professor_blue) | Kurt Stine | CC-BY-SA 4.0 |
+| Vera | Professor Sprite, variante de color (professor_fiery) | Kurt Stine | CC-BY-SA 4.0 |
 | Vecina | Tennis Ace Trainer (tennisplayer) | Sanglorian | CC-BY-SA 4.0 |
 | Vecino | Boss Sprite (boss) | josepharaoh99 | CC-BY-SA 4.0 |
 
+No usar `pythwire` (sin autor en los créditos de Tuxemon) ni `mk01_beta` (sin licencia explícita).
 No usar `adventurer` (se llamaba `red_*.png` y no tiene autor en los créditos de Tuxemon) ni `shopassistant` (dos entradas contradictorias).
 
 Pendiente antes de publicar: pantalla de créditos en el juego con estos autores.

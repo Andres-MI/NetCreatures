@@ -131,3 +131,9 @@ func test_puzzle_validator_catches_bad_references() -> void:
 	bad["faults"][0]["changes"] = [{"cable": "nope", "end": "a", "plug": null}]
 	bad["faults"][1]["hints"] = []
 	assert_eq(DataValidator.validate_puzzle(bad, "p").size(), 3)
+
+
+func test_loopback_answers_without_a_cable() -> void:
+	var net := Cabling.new(_puzzle, 0)
+	assert_eq(net.ping("pc1", "192.168.50.10"), Cabling.Ping.NO_LINK)
+	assert_eq(net.ping("pc1", "127.0.0.1"), Cabling.Ping.REPLY)

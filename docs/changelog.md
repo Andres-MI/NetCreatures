@@ -30,3 +30,10 @@
 - Encuentros salvajes: elegir entre combatir, capturar o marcharse. Experiencia, subida de nivel y movimientos nuevos; al perder se vuelve a casa sin penalización y entrar en casa cura al equipo.
 - Contenido revisado por `network-validator`; correcciones aplicadas.
 - Probado en web: combate de práctica completo, y encuentros salvajes ganado y perdido.
+
+## Fase 3 — Gimnasio 1 (Física)
+
+- Ciudad Estrella (salida este de Pueblo Bus) y el interior del gimnasio, con una clase base común para los mapas.
+- Puzzle de cableado con 3 averías: el estado de los enlaces y del `ping` se calcula a partir de los cables, no está escrito a mano. LEDs y `ping` desde el principio; tester de cables tras la primera avería. Se guarda tras cada una.
+- Combate por equipos contra Vera (Wavolt y Coilith), con interferencia en la sala. Movimientos nuevos: FTP y STP (cable).
+- Insignia Física y estadísticas del tema de diagnóstico físico.

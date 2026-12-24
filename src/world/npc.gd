@@ -4,6 +4,8 @@ extends Node2D
 
 @export var dialogue_id: String = ""
 @export var npc_name: String = ""
+## Handled by Main ("gym_leader", ...). Empty = just talk.
+@export var action: String = ""
 @export var sheet: String = "res://assets/art/characters/professor.png"
 
 var cell: Vector2i = Vector2i.ZERO

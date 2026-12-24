@@ -9,11 +9,17 @@ const CITY: int = 0       # core_city_and_country.png: grass, tall grass, fences
 const OUTDOOR: int = 1    # core_outdoor.png: dirt
 const NATURE: int = 2     # core_outdoor_nature.png: trees, flowers
 const BUILDINGS: int = 3  # core_buildings.png: houses
+const FLOORS: int = 4     # core_indoor_floors.png
+const WALLS: int = 5      # core_indoor_walls.png
+const PIECES: int = 6     # core_set_pieces.png (Tuxemon "core_set pieces.png")
 const SOURCES: Array[String] = [
 	DIR + "core_city_and_country.png",
 	DIR + "core_outdoor.png",
 	DIR + "core_outdoor_nature.png",
 	DIR + "core_buildings.png",
+	DIR + "core_indoor_floors.png",
+	DIR + "core_indoor_walls.png",
+	DIR + "core_set_pieces.png",
 ]
 const TILE: int = 16
 

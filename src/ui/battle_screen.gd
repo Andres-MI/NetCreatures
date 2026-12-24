@@ -14,7 +14,7 @@ var _rng := RandomNumberGenerator.new()
 var _uids: Array[String] = ["", ""]
 var _mode: Mode = Mode.PRACTICE  # WILD and GYM are real: HP, uses and XP are kept
 var _next_foes: Array[Battler] = []
-var _fighters_box: VBoxContainer
+var _fighters_box: GridContainer
 var _settled: bool = false
 var _again: Button
 var _back: Button
@@ -61,7 +61,10 @@ func _ready() -> void:
 	_moves_box.add_theme_constant_override("h_separation", 10)
 	_moves_box.add_theme_constant_override("v_separation", 8)
 	v.add_child(_moves_box)
-	_fighters_box = VBoxContainer.new()
+	_fighters_box = GridContainer.new()
+	_fighters_box.columns = 2
+	_fighters_box.add_theme_constant_override("h_separation", 10)
+	_fighters_box.add_theme_constant_override("v_separation", 8)
 	v.add_child(_fighters_box)
 	_end_box = HBoxContainer.new()
 	_end_box.add_theme_constant_override("separation", 12)
@@ -182,8 +185,8 @@ func _ask_fighter(question: String, on_pick: Callable) -> void:
 		c.queue_free()
 	for uid: String in GameState.available_fighters():
 		var c: Dictionary = GameState.creatures[uid]
-		var b: Button = UiUtil.make_button("%s nv.%d (%s)   Vida %d/%d" % [UiUtil.species_name(c["species"]), int(c["level"]), UiUtil.type_names(c["species"]), int(c["hp"]), GameState.max_hp(uid)], 15)
-		b.custom_minimum_size = Vector2(0, 22)
+		var b: Button = UiUtil.make_button("%s nv.%d   Vida %d/%d" % [UiUtil.species_name(c["species"]), int(c["level"]), int(c["hp"]), GameState.max_hp(uid)], 15)
+		b.custom_minimum_size = Vector2(312, 38)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.pressed.connect(func() -> void:
 			_fighters_box.visible = false
