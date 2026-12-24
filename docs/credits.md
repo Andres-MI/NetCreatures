@@ -81,4 +81,6 @@ Fuente: [github.com/Tuxemon/Tuxemon](https://github.com/Tuxemon/Tuxemon) (commit
 No usar `pythwire` (sin autor en los créditos de Tuxemon) ni `mk01_beta` (sin licencia explícita).
 No usar `adventurer` (se llamaba `red_*.png` y no tiene autor en los créditos de Tuxemon) ni `shopassistant` (dos entradas contradictorias).
 
-Pendiente antes de publicar: pantalla de créditos en el juego con estos autores.
+La pantalla **Créditos** del juego lee `data/credits.json`, que se genera con `tools/build_credits.py`. Al añadir un sprite o un tileset hay que apuntarlo aquí y en ese script.
+
+**No se publican** (excluidos de la exportación en `export_presets.cfg`): los packs de CreativaStudio y los placeholders. `tools/package_itch.sh` se detiene si aparecen.

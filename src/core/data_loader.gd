@@ -28,6 +28,7 @@ var badges: Dictionary = {}
 var topics: Dictionary = {}
 var zones: Dictionary = {}          # zone_id -> zone dict
 var dialogues: Dictionary = {}      # dialogue id -> dialogue dict
+var credits: Array = []             # sections {title, lines}
 var puzzles: Dictionary = {}        # puzzle id -> puzzle dict
 var gyms: Dictionary = {}           # gym id -> gym dict
 var battle_text: Dictionary = {}    # {"text": {event key -> Spanish text}, "stats": {stat -> name}}
@@ -54,6 +55,7 @@ func load_all() -> bool:
 	feedback.clear()
 	battle_text.clear()
 	puzzles.clear()
+	credits = []
 	gyms.clear()
 
 	var raw_types: Variant = _read_json("type_chart.json")
@@ -127,6 +129,9 @@ func load_all() -> bool:
 		errors.append_array(ep)
 		if ep.is_empty():
 			new_puzzles[raw_p["id"]] = raw_p
+	var raw_credits: Variant = _read_json("credits.json")
+	if raw_credits != null:
+		errors.append_array(DataValidator.validate_credits(raw_credits))
 	var raw_gyms: Variant = _read_json("gyms.json")
 	if raw_gyms != null:
 		errors.append_array(DataValidator.validate_gyms(raw_gyms, new_puzzles.keys(), badge_ids, _ids(raw_topics, "topics"), species_ids))
@@ -137,6 +142,7 @@ func load_all() -> bool:
 	if errors.is_empty():
 		battle_text = raw_bt
 		puzzles = new_puzzles
+		credits = raw_credits["sections"]
 		for g: Dictionary in raw_gyms["gyms"]:
 			gyms[g["id"]] = g
 		zones = new_zones

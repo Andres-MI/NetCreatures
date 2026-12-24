@@ -23,8 +23,8 @@ jobs:
       - name: Run tests
         run: tools/run_tests.sh
       - name: Export
-        run: tools/export_web.sh
+        run: tools/package_itch.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: netcreatures-web
-          path: build/web
+          name: netcreatures-itch
+          path: build/netcreatures-itch.zip

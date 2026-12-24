@@ -25,6 +25,7 @@ Juego de captura y combate por turnos (original, inspirado en el género) para e
 godot --headless --path . --import                                              # importar recursos
 godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit   # tests
 godot --headless --path . --export-release "Web" build/web/index.html           # exportar web
+tools/package_itch.sh                                                           # ZIP para itch.io (docs/publishing.md)
 python3 -m http.server -d build/web 8000                                        # probar (no funciona con file://)
 ```
 

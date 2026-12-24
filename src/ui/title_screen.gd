@@ -47,7 +47,10 @@ func _ready() -> void:
 	var imp: Button = UiUtil.make_button("Importar partida", 22)
 	imp.pressed.connect(func() -> void: import_requested.emit())
 	v.add_child(imp)
-	var footer: Label = UiUtil.make_label("Tiles: Tuxemon (CC-BY-SA 4.0)", 14, Color(0.6, 0.65, 0.75))
+	var cred: Button = UiUtil.make_button("Créditos", 18)
+	cred.pressed.connect(func() -> void: add_child(CreditsScreen.new()))
+	v.add_child(cred)
+	var footer: Label = UiUtil.make_label("Gráficos del proyecto Tuxemon (CC BY-SA 4.0). Autores en Créditos.", 14, Color(0.6, 0.65, 0.75))
 	footer.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	footer.offset_top = -30

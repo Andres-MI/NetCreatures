@@ -824,3 +824,18 @@ static func validate_puzzle(d: Variant, file: String) -> PackedStringArray:
 			if not ok:
 				errs.append("%s > changes: cambio no válido: %s." % [w, str(ch)])
 	return errs
+
+
+static func validate_credits(d: Variant) -> PackedStringArray:
+	var f: String = "credits.json"
+	var errs := PackedStringArray()
+	if not _check_root(d, f, errs):
+		return errs
+	_check_fields(d, {"sections": "arr"}, {"schema": "int"}, f, errs)
+	if d["sections"] is Array:
+		for s: Variant in d["sections"]:
+			if s is Dictionary:
+				_check_fields(s, {"title": "nestr", "lines": "arr"}, {}, f, errs)
+			else:
+				errs.append("%s > sections: cada sección debe ser un objeto." % f)
+	return errs

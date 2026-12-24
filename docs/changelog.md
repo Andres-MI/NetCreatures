@@ -37,3 +37,9 @@
 - Puzzle de cableado con 3 averías: el estado de los enlaces y del `ping` se calcula a partir de los cables, no está escrito a mano. LEDs y `ping` desde el principio; tester de cables tras la primera avería. Se guarda tras cada una.
 - Combate por equipos contra Vera (Wavolt y Coilith), con interferencia en la sala. Movimientos nuevos: FTP y STP (cable).
 - Insignia Física y estadísticas del tema de diagnóstico físico.
+
+## Preparación para itch.io
+
+- Pantalla de créditos (autores de los gráficos y licencias de Godot) desde el título.
+- La exportación ya no incluye los packs de CreativaStudio ni los placeholders, que no se usan y no se pueden redistribuir.
+- `tools/package_itch.sh` genera el ZIP para subir. Guía en `docs/publishing.md`.
