@@ -4,13 +4,17 @@ extends CanvasLayer
 
 signal closed(result: int)  # BattleEngine.Result; ONGOING = the player left
 
+enum Mode { PRACTICE, WILD, GYM }
+
 const SPRITE_PX: int = 256  # 64 px sprite x4
 const ROLE_NAMES: Dictionary = {"attack": "Ataque", "status": "Estado", "defense": "Defensa", "info": "Info"}
 
 var _engine: BattleEngine
 var _rng := RandomNumberGenerator.new()
 var _uids: Array[String] = ["", ""]
-var _wild: bool = false    # real battle: HP, uses and XP are kept
+var _mode: Mode = Mode.PRACTICE  # WILD and GYM are real: HP, uses and XP are kept
+var _next_foes: Array[Battler] = []
+var _fighters_box: VBoxContainer
 var _settled: bool = false
 var _again: Button
 var _back: Button
@@ -57,6 +61,8 @@ func _ready() -> void:
 	_moves_box.add_theme_constant_override("h_separation", 10)
 	_moves_box.add_theme_constant_override("v_separation", 8)
 	v.add_child(_moves_box)
+	_fighters_box = VBoxContainer.new()
+	v.add_child(_fighters_box)
 	_end_box = HBoxContainer.new()
 	_end_box.add_theme_constant_override("separation", 12)
 	v.add_child(_end_box)
@@ -131,18 +137,66 @@ func _add_side(sprite_pos: Vector2, panel_pos: Vector2) -> void:
 ## localhost: two of your own creatures at full HP, nothing is saved.
 func open_practice(player_uid: String, foe_uid: String) -> void:
 	_uids = [player_uid, foe_uid]
-	_wild = false
+	_mode = Mode.PRACTICE
 	_open(_own_battler(player_uid), _own_battler(foe_uid), [])
 
 
 func open_wild(player_uid: String, species_id: String, level: int, conditions: Array) -> void:
 	_uids = [player_uid, ""]
-	_wild = true
+	_mode = Mode.WILD
 	GameState.start_encounter(species_id, level)
-	var saved: Dictionary = GameState.creatures[player_uid]
-	var mine: Battler = _own_battler(player_uid)
-	mine.set_condition(int(saved["hp"]), saved["moves"])
-	_open(mine, Battler.create(DataLoader.get_creature(species_id), level, DataLoader.moves, DataLoader.balance), conditions)
+	_open(_saved_battler(player_uid), Battler.create(DataLoader.get_creature(species_id), level, DataLoader.moves, DataLoader.balance), conditions)
+
+
+## Team battle: when a creature goes down the next one enters. No switching otherwise.
+func open_gym(gym: Dictionary) -> void:
+	_mode = Mode.GYM
+	GameState.start_encounter()
+	var foes: Array[Battler] = []
+	for m: Dictionary in gym["leader"]["team"]:
+		var foe: Battler = Battler.create(DataLoader.get_creature(m["species"]), int(m["level"]), DataLoader.moves, DataLoader.balance)
+		foe.display_name += " rival"
+		foes.append(foe)
+	_next_foes = foes
+	_engine = null
+	_settled = true
+	for side: int in 2:
+		_sprites[side].texture = null
+		_names[side].get_parent().get_parent().visible = false
+	_card.text = gym["environment"]["description_es"] if gym.has("environment") else ""
+	_leave.text = "Abandonar"
+	_leave.visible = true
+	_moves_box.visible = false
+	_end_box.visible = false
+	_hint.visible = false
+	visible = true
+	_ask_fighter("¿Quién sale primero contra %s?" % gym["leader"]["name"], func(uid: String) -> void:
+		_uids = [uid, ""]
+		_open(_saved_battler(uid), _next_foes.pop_front(), gym.get("environment", {}).get("conditions", [])))
+
+
+func _ask_fighter(question: String, on_pick: Callable) -> void:
+	_message.text = question
+	for c: Node in _fighters_box.get_children():
+		_fighters_box.remove_child(c)
+		c.queue_free()
+	for uid: String in GameState.available_fighters():
+		var c: Dictionary = GameState.creatures[uid]
+		var b: Button = UiUtil.make_button("%s nv.%d (%s)   Vida %d/%d" % [UiUtil.species_name(c["species"]), int(c["level"]), UiUtil.type_names(c["species"]), int(c["hp"]), GameState.max_hp(uid)], 15)
+		b.custom_minimum_size = Vector2(0, 22)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.pressed.connect(func() -> void:
+			_fighters_box.visible = false
+			on_pick.call(uid))
+		_fighters_box.add_child(b)
+	_fighters_box.visible = true
+
+
+## A creature of the player with the HP and uses it has right now.
+func _saved_battler(uid: String) -> Battler:
+	var b: Battler = _own_battler(uid)
+	b.set_condition(int(GameState.creatures[uid]["hp"]), GameState.creatures[uid]["moves"])
+	return b
 
 
 func _own_battler(uid: String) -> Battler:
@@ -154,41 +208,81 @@ func _own_battler(uid: String) -> Battler:
 func _open(mine: Battler, foe: Battler, conditions: Array) -> void:
 	_known = {}
 	_settled = false
-	_again.visible = not _wild
-	_back.text = "Continuar" if _wild else "Volver a la base"
-	_leave.text = "Huir" if _wild else "Abandonar"
+	_fighters_box.visible = false
+	_again.visible = _mode == Mode.PRACTICE
+	_back.text = "Volver a la base" if _mode == Mode.PRACTICE else "Continuar"
+	_leave.text = "Huir" if _mode == Mode.WILD else "Abandonar"
 	_leave.visible = true
 	var sides: Array[Battler] = [mine, foe]
-	if _wild:
+	if _mode == Mode.WILD:
 		sides[1].display_name += " salvaje"
-	elif sides[0].display_name == sides[1].display_name:
+	elif _mode == Mode.PRACTICE and sides[0].display_name == sides[1].display_name:
 		sides[1].display_name += " rival"
 	_engine = BattleEngine.new(sides[0], sides[1], DataLoader.moves, DataLoader.effectiveness, DataLoader.balance, _rng, conditions)
-	for side: int in 2:
-		_sprites[side].texture = UiUtil.species_texture(sides[side].species, "back" if side == 0 else "front")
-		_sprites[side].modulate = Color.WHITE
-		_hp_bars[side].max_value = sides[side].max_hp
-		_hp_bars[side].value = sides[side].hp
-	_refresh_info(0, sides[0].hp)
-	_refresh_info(1, sides[1].hp)
+	_show_side(0)
+	_show_side(1)
 	_card.text = ""
 	visible = true
-	_play([{"key": "start_wild" if _wild else "start", "side": 0, "hp": [sides[0].hp, sides[1].hp]}])
+	_play([{"key": "start" + _suffix(), "side": 0, "hp": [sides[0].hp, sides[1].hp]}])
+
+
+func _suffix() -> String:
+	return {Mode.PRACTICE: "", Mode.WILD: "_wild", Mode.GYM: "_gym"}[_mode]
+
+
+func _show_side(side: int) -> void:
+	var b: Battler = _engine.battlers[side]
+	_names[side].get_parent().get_parent().visible = true
+	_sprites[side].texture = UiUtil.species_texture(b.species, "back" if side == 0 else "front")
+	_sprites[side].modulate = Color.WHITE
+	_hp_bars[side].max_value = b.max_hp
+	_hp_bars[side].value = b.hp
+	_refresh_info(side, b.hp)
+
+
+## Gym battles: puts the next creature in place. Returns false when the battle is really over.
+func _continue_team_battle() -> bool:
+	if _mode != Mode.GYM:
+		return false
+	if _engine.result == BattleEngine.Result.WIN and not _next_foes.is_empty():
+		# XP may have raised the level or taught a move: refresh, but keep the stat changes
+		var mine: Battler = _saved_battler(_uids[0])
+		mine.stages = _engine.battlers[0].stages
+		mine.boosted_moves = _engine.battlers[0].boosted_moves
+		_engine.replace(BattleEngine.Side.PLAYER, mine)
+		_known = {}
+		_enter(BattleEngine.Side.FOE, _next_foes.pop_front(), "foe_enters")
+		_show_side(0)
+		return true
+	if _engine.result == BattleEngine.Result.LOSE and not GameState.available_fighters().is_empty():
+		_ask_fighter("¿Quién sale ahora?", func(uid: String) -> void:
+			_uids[0] = uid
+			_enter(BattleEngine.Side.PLAYER, _saved_battler(uid), "player_enters"))
+		return true
+	return false
+
+
+func _enter(side: int, fresh: Battler, key: String) -> void:
+	_engine.replace(side, fresh)
+	_settled = false
+	_leave.visible = true
+	_show_side(side)
+	_play([{"key": key, "side": side, "hp": [_engine.battlers[0].hp, _engine.battlers[1].hp]}])
 
 
 func _close() -> void:
 	visible = false
 	_queue.clear()
 	_settle()
-	if _wild:
+	if _mode != Mode.PRACTICE:
 		GameState.end_encounter()  # triggers the autosave
-	closed.emit(_engine.result)
+	closed.emit(_engine.result if _engine != null else BattleEngine.Result.ONGOING)
 
 
 ## Saves the outcome of a real battle once. Returns the XP / level events to show.
 func _settle() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if not _wild or _settled:
+	if _mode == Mode.PRACTICE or _settled:
 		return out
 	_settled = true
 	out = GameState.apply_battle(_uids[0], _engine.battlers[0], _engine.result == BattleEngine.Result.WIN, _engine.battlers[1].level)
@@ -258,8 +352,10 @@ func _after_events() -> void:
 		if not gained.is_empty():
 			_play(gained)
 			return
+		if _continue_team_battle():
+			return
 		var key: String = {BattleEngine.Result.WIN: "win", BattleEngine.Result.LOSE: "lose", BattleEngine.Result.DRAW: "draw"}[_engine.result]
-		_message.text = str(DataLoader.battle_text["text"][key + "_wild" if _wild and key != "draw" else key])
+		_message.text = str(DataLoader.battle_text["text"][key + (_suffix() if key != "draw" else "")])
 		_end_box.visible = true
 		return
 	if not _engine.forced_move(0).is_empty() or _engine.battlers[0].usable_moves().is_empty():

@@ -12,7 +12,8 @@ const FEEDBACK_KEYS: Array[String] = ["OK", "INVALID_FORMAT", "OUT_OF_RANGE", "N
 const BATTLE_TEXT_KEYS: Array[String] = ["start", "use", "charge", "release", "pass", "miss", "miss_interference",
 	"note", "hit", "shielded", "effective", "not_effective", "reveal_type", "reveal_hp", "stage_up", "stage_down",
 	"stage_limit", "shield", "boost", "down", "draw", "win", "lose",
-	"start_wild", "win_wild", "lose_wild", "xp", "level_up", "learn"]
+	"start_wild", "win_wild", "lose_wild", "xp", "level_up", "learn",
+	"start_gym", "win_gym", "lose_gym", "foe_enters", "player_enters"]
 
 ## Validation/loading errors (Spanish). Empty when everything is valid.
 var errors: PackedStringArray = []
@@ -27,6 +28,8 @@ var badges: Dictionary = {}
 var topics: Dictionary = {}
 var zones: Dictionary = {}          # zone_id -> zone dict
 var dialogues: Dictionary = {}      # dialogue id -> dialogue dict
+var puzzles: Dictionary = {}        # puzzle id -> puzzle dict
+var gyms: Dictionary = {}           # gym id -> gym dict
 var battle_text: Dictionary = {}    # {"text": {event key -> Spanish text}, "stats": {stat -> name}}
 var feedback: Dictionary = {}       # result code -> Spanish text
 
@@ -50,6 +53,8 @@ func load_all() -> bool:
 	dialogues.clear()
 	feedback.clear()
 	battle_text.clear()
+	puzzles.clear()
+	gyms.clear()
 
 	var raw_types: Variant = _read_json("type_chart.json")
 	var raw_balance: Variant = _read_json("balance.json")
@@ -113,12 +118,27 @@ func load_all() -> bool:
 		errors.append_array(efb)
 		if efb.is_empty():
 			new_feedback = raw_fb["feedback"]
+	var new_puzzles: Dictionary = {}
+	for file: String in _list_json("puzzles"):
+		var raw_p: Variant = _read_json("puzzles/" + file)
+		if raw_p == null:
+			continue
+		var ep: PackedStringArray = DataValidator.validate_puzzle(raw_p, "puzzles/" + file)
+		errors.append_array(ep)
+		if ep.is_empty():
+			new_puzzles[raw_p["id"]] = raw_p
+	var raw_gyms: Variant = _read_json("gyms.json")
+	if raw_gyms != null:
+		errors.append_array(DataValidator.validate_gyms(raw_gyms, new_puzzles.keys(), badge_ids, _ids(raw_topics, "topics"), species_ids))
 	var raw_bt: Variant = _read_json("battle_text.json")
 	if raw_bt != null:
 		errors.append_array(DataValidator.validate_battle_text(raw_bt, BATTLE_TEXT_KEYS))
 
 	if errors.is_empty():
 		battle_text = raw_bt
+		puzzles = new_puzzles
+		for g: Dictionary in raw_gyms["gyms"]:
+			gyms[g["id"]] = g
 		zones = new_zones
 		dialogues = new_dialogues
 		feedback = new_feedback

@@ -241,6 +241,42 @@ func _gain_xp(uid: String, amount: int) -> Array[Dictionary]:
 	return out
 
 
+# ---------- gyms ----------
+
+## Number of faults already repaired in a gym.
+func gym_progress(gym_id: String) -> int:
+	return int(get_flag(gym_id + "_faults", 0))
+
+
+func gym_network_fixed(gym_id: String) -> bool:
+	return gym_progress(gym_id) >= (DataLoader.puzzles[DataLoader.gyms[gym_id]["puzzle"]]["faults"] as Array).size()
+
+
+## The current fault works again: counts it, records the success and gives the tool, if any.
+func complete_fault(gym_id: String) -> void:
+	var gym: Dictionary = DataLoader.gyms[gym_id]
+	var fault: Dictionary = DataLoader.puzzles[gym["puzzle"]]["faults"][gym_progress(gym_id)]
+	set_flag(gym_id + "_faults", gym_progress(gym_id) + 1)
+	_record_stat(gym["topic"], true)
+	if fault.has("reward_tool"):
+		inventory[fault["reward_tool"]] = 1
+
+
+## A healthy part was changed.
+func record_needless_change(gym_id: String) -> void:
+	_record_stat(DataLoader.gyms[gym_id]["topic"], false)
+
+
+func has_tool(tool_id: String) -> bool:
+	return int(inventory.get(tool_id, 0)) > 0
+
+
+func award_badge(gym_id: String) -> void:
+	var badge: String = DataLoader.gyms[gym_id]["badge"]
+	if not badges.has(badge):
+		badges.append(badge)
+
+
 func xp_to_next(level: int) -> int:
 	return level * int(DataLoader.get_balance("experience.next_level_per_level"))
 

@@ -70,6 +70,13 @@ func take_turn(player_move: String, foe_move: String) -> Array[Dictionary]:
 	return _events
 
 
+## A new creature takes the place of one that went down. The other side keeps its changes.
+func replace(side: int, fresh: Battler) -> void:
+	_end_turn()  # the turn was cut short when the creature went down
+	battlers[side] = fresh
+	result = Result.ONGOING
+
+
 # ---------- turn ----------
 
 func _resolve_choice(side: int, move_id: String) -> String:

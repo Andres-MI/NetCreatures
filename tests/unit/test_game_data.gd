@@ -3,7 +3,7 @@ extends GutTest
 
 
 func test_four_region1_species_class_c() -> void:
-	assert_eq(DataLoader.creatures.size(), 4)
+	assert_eq(DataLoader.creatures.size(), 5)
 	for id: String in ["cablorm", "wavolt", "framix", "routron"]:
 		var c: Dictionary = DataLoader.get_creature(id)
 		assert_false(c.is_empty(), id)

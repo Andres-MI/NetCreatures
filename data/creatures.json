@@ -27,4 +27,10 @@
    "wild_levels":[3,6],
    "capture_requirement":{"kind":"class","min_class":"C"},
    "sprite":{"front":"routron_front","back":"routron_back","icon":"routron_icon"},
-   "description":"Vuela muy alto para ver todos los caminos antes de decidir por dónde ir."}]}
+   "description":"Vuela muy alto para ver todos los caminos antes de decidir por dónde ir."},
+  {"id":"coilith","name":"Coilith","types":["physical"],"region":1,"rare":true,
+   "base_stats":{"hp":60,"atk":50,"def":60,"spd":40},
+   "learnset":[{"level":1,"move":"stp_cable"},{"level":1,"move":"ftp_cable"},{"level":1,"move":"arp"}],
+   "capture_requirement":{"kind":"class","min_class":"C"},
+   "sprite":{"front":"coilith_front","back":"coilith_back","icon":"coilith_icon"},
+   "description":"Se enrolla sobre sí mismo como un cable de cobre apantallado: el ruido eléctrico casi no le llega."}]}

@@ -729,3 +729,98 @@ static func validate_battle_text(d: Variant, required_keys: Array) -> PackedStri
 				if not _nonempty_str(d[pair[0]].get(k)):
 					errs.append("%s > %s: falta el texto de '%s'." % [f, pair[0], k])
 	return errs
+
+
+# ---------- gyms ----------
+
+static func validate_gyms(d: Variant, puzzle_ids: Array, badge_ids: Array, topic_ids: Array, species_ids: Array) -> PackedStringArray:
+	var f: String = "gyms.json"
+	var errs := PackedStringArray()
+	if not _check_root(d, f, errs):
+		return errs
+	_check_fields(d, {"gyms": "arr"}, {"schema": "int"}, f, errs)
+	if not (d["gyms"] is Array):
+		return errs
+	for g: Dictionary in _check_ids(d["gyms"], f, errs):
+		var w: String = _idstr(g, f)
+		_check_fields(g, {"id": "str", "name_es": "nestr", "puzzle": "str", "topic": "str", "badge": "str",
+			"leader": "obj", "technician": "obj"}, {"environment": "obj"}, w, errs)
+		for ref: Array in [["puzzle", puzzle_ids], ["badge", badge_ids], ["topic", topic_ids]]:
+			if g.has(ref[0]) and not (ref[1] as Array).has(g[ref[0]]):
+				errs.append("%s > %s: '%s' no existe." % [w, ref[0], str(g[ref[0]])])
+		if g.get("environment") is Dictionary:
+			for c: Variant in g["environment"].get("conditions", []):
+				if c != "interference":
+					errs.append("%s > environment: condición desconocida '%s'." % [w, str(c)])
+		if g.get("technician") is Dictionary:
+			_check_fields(g["technician"], {"name": "nestr", "broken": "arr", "fixed": "arr"}, {}, w + " > technician", errs)
+		if g.get("leader") is Dictionary:
+			var l: Dictionary = g["leader"]
+			_check_fields(l, {"name": "nestr", "team": "arr", "intro": "arr", "win": "arr", "after": "arr"}, {}, w + " > leader", errs)
+			if l.get("team") is Array:
+				if (l["team"] as Array).is_empty():
+					errs.append("%s > leader > team: no puede estar vacío." % w)
+				for m: Variant in l["team"]:
+					if not (m is Dictionary) or not species_ids.has(m.get("species")) or not is_int(m.get("level")) \
+							or int(m["level"]) < 1 or int(m["level"]) > 100:
+						errs.append("%s > leader > team: criatura o nivel no válidos: %s." % [w, str(m)])
+	return errs
+
+
+static func validate_puzzle(d: Variant, file: String) -> PackedStringArray:
+	var errs := PackedStringArray()
+	if not _check_root(d, file, errs):
+		return errs
+	_check_fields(d, {"id": "str", "network": "str", "used_wires": "arr", "devices": "arr", "runs": "arr",
+		"cables": "arr", "spares": "arr", "faults": "arr"}, {"schema": "int"}, file, errs)
+	if not errs.is_empty():
+		return errs
+	var prefix: String = (d["network"] as String).get_slice("/", 1)
+	if ip_to_int((d["network"] as String).get_slice("/", 0)) < 0 or not prefix.is_valid_int() or not IPv4.is_valid_prefix(int(prefix)):
+		errs.append("%s > network: '%s' no es una red CIDR válida." % [file, d["network"]])
+	var ports: Array = []
+	var device_ids: Array = []
+	for o: Dictionary in _check_ids(d["devices"], file, errs):
+		_check_fields(o, {"id": "str", "name": "nestr", "kind": "str", "ports": "arr"}, {"ip": "str"}, file + " > devices", errs)
+		if not ["pc", "server", "switch"].has(o.get("kind")):
+			errs.append("%s > devices > %s: kind desconocido." % [file, str(o.get("id"))])
+		if o.get("kind") != "switch" and ip_to_int(o.get("ip", "")) < 0:
+			errs.append("%s > devices > %s: necesita una IP válida." % [file, str(o.get("id"))])
+		device_ids.append(o.get("id"))
+		if o.get("ports") is Array:
+			ports.append_array(o["ports"])
+	for r: Variant in d["runs"]:
+		if not (r is Array) or (r as Array).size() != 2:
+			errs.append("%s > runs: cada tramo une dos puntos." % file)
+		else:
+			ports.append_array(r)
+	for i: int in ports.size():
+		if ports.find(ports[i]) != i:
+			errs.append("%s: el punto de conexión '%s' está repetido." % [file, str(ports[i])])
+	var cable_ids: Array = []
+	for o: Dictionary in _check_ids((d["cables"] as Array) + (d["spares"] as Array), file, errs):
+		_check_fields(o, {"id": "str", "name": "nestr"}, {"a": "str", "b": "str", "broken": "arr"}, file + " > cables", errs)
+		cable_ids.append(o.get("id"))
+		for end: String in ["a", "b"]:
+			if o.has(end) and not ports.has(o[end]):
+				errs.append("%s > cables > %s: el punto '%s' no existe." % [file, str(o.get("id")), str(o[end])])
+	if (d["faults"] as Array).is_empty():
+		errs.append("%s > faults: hace falta al menos una avería." % file)
+	for o: Dictionary in _check_ids(d["faults"], file, errs):
+		var w: String = "%s > faults > %s" % [file, str(o.get("id"))]
+		_check_fields(o, {"id": "str", "title": "nestr", "intro": "nestr", "changes": "arr", "hints": "arr", "learned": "nestr"},
+			{"spares": "bool", "reward_tool": "str"}, w, errs)
+		if o.get("hints") is Array and (o["hints"] as Array).is_empty():
+			errs.append("%s > hints: hace falta al menos una pista." % w)
+		if not (o.get("changes") is Array):
+			continue
+		for ch: Variant in o["changes"]:
+			var ok: bool = ch is Dictionary
+			if ok and ch.has("device"):
+				ok = device_ids.has(ch["device"]) and ch.get("powered") is bool
+			elif ok:
+				ok = cable_ids.has(ch.get("cable")) and (ch.get("broken") is Array
+					or (["a", "b"].has(ch.get("end")) and ch.has("plug") and (ch["plug"] == null or ports.has(ch["plug"]))))
+			if not ok:
+				errs.append("%s > changes: cambio no válido: %s." % [w, str(ch)])
+	return errs

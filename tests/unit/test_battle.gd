@@ -312,3 +312,83 @@ func test_encounter_menu_only_offers_creatures_that_can_fight() -> void:
 	menu.open("cablorm", 3)
 	assert_true(menu._fighters.get_child(0) is Label)
 	GameState.reset()
+
+
+# ---------- gym ----------
+
+func _gym_battle(species: Array, level: int) -> BattleScreen:
+	GameState.new_game("Test")
+	for i: int in species.size():
+		GameState.start_encounter(species[i], level)
+		GameState.attempt_capture(species[i], level, "192.168.1.%d" % (10 + i))
+	var screen: BattleScreen = load("res://scenes/ui/battle_screen.tscn").instantiate()
+	add_child_autofree(screen)
+	screen._rng.seed = 5
+	screen.open_gym(DataLoader.gyms["gym1"])
+	return screen
+
+
+## Plays with the best move each turn; returns the messages shown.
+func _play_gym(screen: BattleScreen) -> Array[String]:
+	var seen: Array[String] = []
+	for i: int in 4000:
+		if screen._fighters_box.visible:
+			(screen._fighters_box.get_child(0) as Button).pressed.emit()
+		elif screen._hint.visible:
+			seen.append(screen._message.text)
+			screen._next_event()
+		elif screen._moves_box.visible:
+			screen._choose(BattleAI.choose(screen._engine, P, 1.0, screen._rng))
+		else:
+			break
+	return seen
+
+
+func test_gym_win_goes_through_both_rivals() -> void:
+	var screen: BattleScreen = _gym_battle(["routron", "framix"], 20)
+	assert_eq(screen._fighters_box.get_child_count(), 2, "the student picks who goes first")
+	var seen: Array[String] = _play_gym(screen)
+	assert_eq(screen._engine.result, BattleEngine.Result.WIN)
+	assert_true(seen.has("Entra Coilith rival."), str(seen))
+	assert_eq(screen._message.text, DataLoader.battle_text["text"]["win_gym"])
+	assert_eq(int(GameState.creatures[GameState.team[0]]["xp"]), 140, "10 x (6 + 8)")
+	GameState.reset()
+
+
+func test_gym_loss_only_when_the_whole_team_is_down() -> void:
+	var screen: BattleScreen = _gym_battle(["cablorm", "cablorm"], 1)
+	_play_gym(screen)
+	assert_eq(screen._engine.result, BattleEngine.Result.LOSE)
+	assert_true(GameState.available_fighters().is_empty())
+	GameState.reset()
+
+
+func test_leaving_before_choosing_is_safe() -> void:
+	var screen: BattleScreen = _gym_battle(["cablorm"], 5)
+	watch_signals(screen)
+	screen._close()
+	assert_signal_emitted_with_parameters(screen, "closed", [BattleEngine.Result.ONGOING])
+	assert_false(GameState.is_encounter_active())
+	GameState.reset()
+
+
+func test_level_up_between_rivals_keeps_the_new_level() -> void:
+	var screen: BattleScreen = _gym_battle(["routron"], 9)
+	GameState.creatures[GameState.team[0]]["xp"] = GameState.xp_to_next(9) - 1
+	screen._rng.seed = 3
+	(screen._fighters_box.get_child(0) as Button).pressed.emit()
+	screen._engine.battlers[F].hp = 1
+	while screen._engine.battlers[F].species != "coilith" and not screen._end_box.visible:
+		if screen._hint.visible:
+			screen._next_event()
+		else:
+			screen._choose("ipv4")
+	assert_eq(screen._engine.battlers[P].level, 10)
+	screen._close()
+	assert_eq(int(GameState.creatures[GameState.team[0]]["level"]), 10)
+	GameState.reset()
+
+
+func test_shielded_cables_ignore_interference() -> void:
+	for id: String in ["ftp_cable", "stp_cable"]:
+		assert_eq(_hit_rate(id, ["interference"]), 1.0, id)

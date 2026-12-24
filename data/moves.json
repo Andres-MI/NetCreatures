@@ -48,4 +48,14 @@
    "real_function":"Traduce nombres, como www.ejemplo.com, a direcciones IP.",
    "teaches":"La respuesta se guarda un tiempo en caché, así que la siguiente vez no hay que volver a preguntar.",
    "is_metaphor":"Que tus 2 siguientes movimientos vayan primero representa el tiempo que ahorra la caché.",
-   "effects":[{"kind":"priority_boost","params":{"moves":2}}]}]}
+   "effects":[{"kind":"priority_boost","params":{"moves":2}}]},
+  {"id":"ftp_cable","name":"FTP (cable)","type":"physical","role":"attack","power":45,"accuracy":100,"uses":20,
+   "real_function":"Cable de pares trenzados con una lámina metálica que envuelve todos los pares.",
+   "teaches":"La lámina protege de las interferencias. No lo confundas con FTP, el protocolo para transferir archivos.",
+   "is_metaphor":"Que la interferencia no le afecte nada es una regla de juego: en la realidad, el apantallado la reduce mucho.",
+   "effects":[{"kind":"damage","params":{}}]},
+  {"id":"stp_cable","name":"STP (cable)","type":"physical","role":"attack","power":50,"accuracy":100,"uses":10,
+   "real_function":"Cable de pares trenzados en el que cada par lleva su propia pantalla metálica.",
+   "teaches":"Más protección que UTP, pero es más caro y grueso. No lo confundas con Spanning Tree, que también se abrevia STP.",
+   "is_metaphor":"Que suba la defensa y que la interferencia no le afecte nada son reglas de juego.",
+   "effects":[{"kind":"damage","params":{}},{"kind":"stat_stage","params":{"stat":"def","stages":1},"target":"self"}]}]}
