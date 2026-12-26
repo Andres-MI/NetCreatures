@@ -60,16 +60,14 @@ Topología en árbol: **SW-N** (núcleo) con **SW-A** y **SW-B** colgando de él
 
 PC-3 está en otra VLAN y otra red **a propósito**: no debe llegar al servidor.
 
-Herramientas: LEDs y `ping` (ya se tienen), **`ipconfig /all`** (muestra la IP y la MAC de un PC) y **la gestión del switch** (tabla MAC, VLAN y seguridad de cada puerto, y Spanning Tree).
+Herramientas: LEDs y `ping` (ya se tienen), **`ipconfig /all`** (muestra la IP y la MAC de un PC) y **`arp -a`** (qué MAC responde por cada IP) y **la gestión del switch** (tabla MAC, VLAN de cada puerto y Spanning Tree).
 
-### Avería 1 — La tarjeta cambiada (guiada)
+### Avería 1 — El impostor (guiada)
 
-- **Síntoma**: PC-1 no llega al servidor, pero tiene LED de enlace.
-- **Pistas**: la MAC de PC-1 no aparece en la tabla de SW-A. El puerto 1 tiene **seguridad de puerto** y solo autoriza una MAC. `ipconfig /all` en PC-1 muestra otra: le cambiaron la tarjeta de red.
-- **Arreglo**: autorizar la MAC nueva en el puerto.
-- **Aprende**: la MAC identifica la tarjeta de red, no el PC ni el usuario. LED encendido no significa que haya comunicación.
-
-El puerto está en un modo que descarta las tramas sin apagarse. Otros modos apagan el puerto y el LED; la ficha lo explica.
+- **Síntoma**: todos tienen LED y el `ping` a `192.168.10.10` responde, pero la puerta no se abre.
+- **Pistas**: `arp -a` en PC-1 muestra qué MAC contesta por esa IP, y no es la de la etiqueta del servidor. Es una impresora mal configurada con la **IP del servidor**, y nadie sabe dónde está enchufada.
+- **Arreglo**: buscar esa MAC en la tabla del switch, que indica el puerto, y desconectar la impresora. Desconectar otro equipo cuenta como error.
+- **Aprende**: la IP se puede repetir por error; la MAC identifica la tarjeta de red. ARP dice qué MAC tiene una IP y la tabla del switch dice en qué puerto está esa MAC.
 
 ### Avería 2 — En la VLAN equivocada
 
@@ -106,6 +104,6 @@ Estadística `diagnosis_datalink`, con las mismas reglas que el Gimnasio 1: un a
 
 1. **VLAN en la captura**: ¿una VLAN por red y criatura "aislada" si no coincide (propuesta)? La alternativa es dejar las VLAN solo para el gimnasio y que la captura solo añada la clase B.
 2. **Avería 3**: ¿exigir Spanning Tree (propuesta) o dar por bueno también quitar el cable?
-3. **Seguridad de puerto**: ¿la ves en 1º de SMR? Si no, la avería 1 puede ser localizar con la tabla MAC en qué puerto está un equipo mal etiquetado.
+3. **Seguridad de puerto**: decidido, no se usa (no se da en 1º). La avería 1 pasa a ser la IP duplicada que se localiza con ARP y la tabla MAC.
 4. **Criaturas y nombres**: ¿te valen las seis y el líder Hugo?
 5. **Ping de campo** (detectar criaturas ocultas): ¿lo dejo para más adelante (propuesta) o entra en esta fase?
